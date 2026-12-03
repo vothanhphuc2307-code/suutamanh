@@ -61,7 +61,7 @@ export function createKatanaTransition(sfx = null) {
     };
   }
 
-  function run(labelVi, labelJp, onMidpoint, style = 'waltz') {
+  function run(labelVi, labelJp, onMidpoint, style = 'waltz', midpointRatio = 0.36) {
     // Flush any cancelled transition's midpoint safely so UI never gets stuck
     if (pendingMidpoint) {
       const fn = pendingMidpoint;
@@ -70,6 +70,7 @@ export function createKatanaTransition(sfx = null) {
     }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (sfx) sfx.playChime(659.25);
       if (onMidpoint) onMidpoint();
       return;
     }
@@ -122,7 +123,7 @@ export function createKatanaTransition(sfx = null) {
       const t = Math.min(1, (now - start) / duration);
       ctx.clearRect(0, 0, w, h);
 
-      if (pendingMidpoint && t >= 0.36) {
+      if (pendingMidpoint && t >= midpointRatio) {
         const fn = pendingMidpoint;
         pendingMidpoint = null;
         fn();

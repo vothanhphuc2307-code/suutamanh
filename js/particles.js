@@ -54,9 +54,17 @@ export function initAmbientEmbers() {
     { passive: true }
   );
 
+  let rafId = null;
+
   function tick() {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+
     ctx.clearRect(0, 0, w, h);
     const wind = (pointerX - 0.5) * 0.55;
+    const edgeHeight = Math.max(h * 0.25, 1);
 
     for (let i = 0; i < embers.length; i++) {
       const p = embers[i];
@@ -64,7 +72,7 @@ export function initAmbientEmbers() {
       p.x += p.vx + wind + Math.sin(p.wobblePhase) * 0.45;
       p.y += p.vy;
 
-      const fadeEdge = Math.min(1, p.y / (h * 0.25));
+      const fadeEdge = Math.min(1, p.y / edgeHeight);
       const a = p.alpha * Math.max(0, fadeEdge);
 
       const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
@@ -82,8 +90,14 @@ export function initAmbientEmbers() {
       }
     }
 
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
 
-  requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
 }

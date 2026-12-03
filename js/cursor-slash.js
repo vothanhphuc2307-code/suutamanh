@@ -17,6 +17,7 @@ export function initCursorSlashTrail() {
   const sparks = [];
   const MAX_TRAIL = 18;
   let rafId = null;
+  let lastTime = 0;
 
   function resize() {
     w = window.innerWidth;
@@ -32,6 +33,7 @@ export function initCursorSlashTrail() {
 
   function scheduleTick() {
     if (!rafId) {
+      lastTime = performance.now();
       rafId = requestAnimationFrame(tick);
     }
   }
@@ -67,12 +69,14 @@ export function initCursorSlashTrail() {
     { passive: true }
   );
 
-  function tick() {
+  function tick(now) {
+    const dt = Math.min(2.5, Math.max(0.25, (now - lastTime) / 16.67));
+    lastTime = now;
     ctx.clearRect(0, 0, w, h);
 
-    // Age & render tapered Nichirin flame ribbon
+    // Age & render tapered Nichirin flame ribbon (frame-rate independent)
     for (let i = trail.length - 1; i >= 0; i--) {
-      trail[i].life -= 0.085;
+      trail[i].life -= 0.085 * dt;
       if (trail[i].life <= 0) trail.splice(i, 1);
     }
 
@@ -109,11 +113,12 @@ export function initCursorSlashTrail() {
       ctx.globalCompositeOperation = 'lighter';
       for (let i = sparks.length - 1; i >= 0; i--) {
         const s = sparks[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vx *= 0.94;
-        s.vy *= 0.94;
-        s.life -= 0.055;
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const drag = Math.pow(0.94, dt);
+        s.vx *= drag;
+        s.vy *= drag;
+        s.life -= 0.055 * dt;
         if (s.life <= 0) {
           sparks.splice(i, 1);
           continue;

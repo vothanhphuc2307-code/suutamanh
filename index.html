@@ -337,11 +337,11 @@
   <!-- ======================================================================
        NATIVE HTML <dialog> FULL-SCREEN LIGHTBOX + SLIDESHOW MODE
        ====================================================================== -->
-  <dialog id="photo-lightbox" class="lightbox-dialog" closedby="any" aria-labelledby="lb-title">
+  <dialog id="photo-lightbox" class="lightbox-dialog" closedby="any" tabindex="-1" aria-labelledby="lb-title">
     <div class="lightbox-layout">
-      <div class="lightbox-stage">
+      <div id="lb-stage" class="lightbox-stage">
         <span id="lb-stage-badge" class="lightbox-stage-badge">ẢNH PHÓNG SỰ 12A5</span>
-        <img id="lb-img" src="" alt="" />
+        <img id="lb-img" alt="" />
 
         <button
           id="lb-prev-btn"
@@ -423,8 +423,8 @@
     </div>
   </dialog>
 
-  <!-- Toast Notification -->
-  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+  <!-- Toast Notification (popover="manual" promotes above top-layer <dialog>) -->
+  <div id="copy-toast" class="copy-toast" popover="manual" role="status" aria-live="polite"></div>
 
   <!-- ======================================================================
        SITE FOOTER

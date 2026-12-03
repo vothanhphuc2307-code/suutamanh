@@ -21,7 +21,7 @@
 /* Two diagonal curtain halves that literally CLEAVE apart along the blade slash */
 .intro-half {
   position: absolute;
-  inset: -4%;
+  inset: -6%;
   background: radial-gradient(circle at 50% 48%, #1d090d 0%, #090508 55%, #020103 100%);
   transition: transform 0.95s var(--ease-slash), opacity 0.85s ease;
   will-change: transform, opacity;
@@ -76,18 +76,20 @@
 /* Molten glowing edge along the cleave line when splitting */
 .hinokami-intro.is-cleaving .intro-half--top {
   transform: translate3d(-11%, -28%, 0) rotate(-1.8deg);
+  filter: drop-shadow(0 6px 18px rgba(255, 130, 0, 0.75));
   opacity: 0;
 }
 
 .hinokami-intro.is-cleaving .intro-half--bottom {
   transform: translate3d(11%, 28%, 0) rotate(1.8deg);
+  filter: drop-shadow(0 -6px 18px rgba(255, 130, 0, 0.75));
   opacity: 0;
 }
 
-/* Tanjiro Hinokami Kagura Artwork Stage */
+/* Tanjiro Hinokami Kagura Artwork Stage
+   No z-index isolation so artwork blends seamlessly with sun aura & curtains */
 .intro-stage {
   position: relative;
-  z-index: 2;
   width: 100%;
   height: 100%;
   display: grid;
@@ -102,37 +104,46 @@
 
 .intro-artwork-wrap {
   position: relative;
-  width: min(1080px, 94vw);
+  width: min(1060px, 92vw);
+  max-height: 76dvh;
   aspect-ratio: 16 / 9;
   display: grid;
   place-items: center;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 72%, transparent 100%);
   transform: scale(0.86) translate3d(40px, 20px, 0);
   opacity: 0;
-  filter: brightness(0.6) contrast(1.15);
   transition:
     transform 0.95s var(--ease-katana),
-    opacity 0.55s ease,
-    filter 0.7s ease;
+    opacity 0.55s ease;
 }
 
 .hinokami-intro.stage-focus .intro-artwork-wrap {
   transform: scale(1.02) translate3d(0, 0, 0);
   opacity: 1;
-  filter: brightness(1.08) contrast(1.12) drop-shadow(0 0 42px rgba(255, 115, 0, 0.5));
 }
 
 .hinokami-intro.stage-slash .intro-artwork-wrap {
   transform: scale(1.14) translate3d(-24px, -12px, 0) rotate(-1.5deg);
-  filter: brightness(1.38) contrast(1.22) drop-shadow(0 0 70px rgba(255, 183, 3, 0.85));
 }
 
 .intro-tanjiro-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: lighten;
+  filter: brightness(0.7) contrast(1.18);
+  transition: filter 0.65s ease;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.hinokami-intro.stage-focus .intro-tanjiro-img {
+  filter: brightness(1.08) contrast(1.16) saturate(1.08);
+}
+
+.hinokami-intro.stage-slash .intro-tanjiro-img {
+  filter: brightness(1.36) contrast(1.24) saturate(1.15);
 }
 
 /* Radial molten aura behind Tanjiro */
@@ -210,7 +221,7 @@
 /* Bottom Event Title Teaser inside Intro */
 .intro-club-banner {
   position: absolute;
-  bottom: clamp(4.5rem, 10vh, 6rem);
+  bottom: clamp(4.2rem, 8.5vh, 5.5rem);
   left: 50%;
   transform: translateX(-50%) translateY(14px);
   z-index: 4;
@@ -218,7 +229,7 @@
   opacity: 0;
   transition: opacity 0.5s ease 0.15s, transform 0.65s var(--ease-katana) 0.15s;
   pointer-events: none;
-  width: min(90vw, 720px);
+  width: min(94vw, 860px);
 }
 
 .hinokami-intro.stage-focus .intro-club-banner,
@@ -270,8 +281,9 @@
   100% { opacity: 0; }
 }
 
-/* Impact camera shake */
-.hinokami-intro.shake-impact {
+/* Impact camera shake on inner stage & canvas so outer curtains never expose underlying page */
+.hinokami-intro.shake-impact .intro-stage,
+.hinokami-intro.shake-impact #intro-slash-canvas {
   animation: katanaShake 0.42s linear;
 }
 

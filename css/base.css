@@ -122,9 +122,9 @@ a {
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
+  body:not(.force-intro-motion) *,
+  body:not(.force-intro-motion) *::before,
+  body:not(.force-intro-motion) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

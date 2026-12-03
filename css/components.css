@@ -149,7 +149,9 @@
   cursor: pointer;
   transform-style: preserve-3d;
   transition:
-    transform 0.35s var(--ease-katana),
+    opacity 0.72s var(--ease-katana),
+    clip-path 0.75s var(--ease-katana),
+    transform 0.42s var(--ease-katana),
     border-color 0.3s ease,
     box-shadow 0.35s ease;
 }
@@ -496,20 +498,24 @@ dialog.lightbox-dialog::backdrop {
   padding-top: 0.75rem;
 }
 
-/* Copy Toast Notification */
+/* Copy Toast Notification — uses Top-Layer popover="manual" when supported so it renders above <dialog> */
 .copy-toast {
   position: fixed;
-  bottom: 1.5rem;
-  left: 50%;
+  inset: auto auto 1.5rem 50%;
+  margin: 0;
   transform: translateX(-50%) translateY(24px);
   z-index: 9900;
-  padding: 0.65rem 1.3rem;
-  border-radius: 999px;
-  background: rgba(20, 12, 22, 0.94);
+  width: max-content;
+  max-width: min(520px, calc(100vw - 2rem));
+  text-align: center;
+  padding: 0.7rem 1.35rem;
+  border-radius: 14px;
+  background: rgba(20, 12, 22, 0.96);
   border: 1px solid var(--fire-gold);
   color: var(--fire-core);
   font-size: 0.86rem;
   font-weight: 600;
+  line-height: 1.45;
   box-shadow: var(--shadow-fire-strong);
   opacity: 0;
   pointer-events: none;

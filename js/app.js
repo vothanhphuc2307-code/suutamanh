@@ -18,6 +18,95 @@ function normalizeVi(str) {
     .replace(/đ/g, 'd');
 }
 
+// Editorial 12-column Bento row planner — guarantees ZERO ragged right-side holes
+// for both the curated 16-photo showcase and any filtered/searched subset (N = 1..16).
+const FULL_16_BENTO = [
+  // Row 1 (Chùa Ông 01-02): 7 + 5 = 12
+  { span: 7, rowType: 'pair' },
+  { span: 5, rowType: 'pair' },
+  // Row 2 (Chùa Ông 03-04 + Đình Tân Lân 05): 4 + 4 + 4 = 12
+  { span: 4, rowType: 'triple' },
+  { span: 4, rowType: 'triple' },
+  { span: 4, rowType: 'triple' },
+  // Row 3 (Đình Tân Lân 06-07): 6 + 6 = 12
+  { span: 6, rowType: 'pair' },
+  { span: 6, rowType: 'pair' },
+  // Row 4 (Festival Gốm 08-09): 7 + 5 = 12
+  { span: 7, rowType: 'pair' },
+  { span: 5, rowType: 'pair' },
+  // Row 5 (Con đường ánh sáng 325 năm 10-11): 8 + 4 = 12
+  { span: 8, rowType: 'pair' },
+  { span: 4, rowType: 'pair' },
+  // Row 6 (Pháo hoa sông Đồng Nai 12-13): 6 + 6 = 12
+  { span: 6, rowType: 'pair' },
+  { span: 6, rowType: 'pair' },
+  // Row 7 (Đua thuyền sông Đồng Nai 14-16): 4 + 4 + 4 = 12
+  { span: 4, rowType: 'triple' },
+  { span: 4, rowType: 'triple' },
+  { span: 4, rowType: 'triple' },
+];
+
+function computeBentoPlan(count, isAllUnfiltered) {
+  if (isAllUnfiltered && count === FULL_16_BENTO.length) {
+    return FULL_16_BENTO;
+  }
+  if (count === 1) {
+    return [{ span: 12, rowType: 'single' }];
+  }
+  if (count === 2) {
+    return [
+      { span: 6, rowType: 'pair' },
+      { span: 6, rowType: 'pair' },
+    ];
+  }
+  if (count === 4) {
+    return Array.from({ length: 4 }, () => ({ span: 6, rowType: 'pair' }));
+  }
+
+  const plan = [];
+  let remaining = count;
+  if (remaining % 3 === 1) {
+    // Lead with two 2-card rows (4 cards) so remainder is divisible by 3
+    for (let i = 0; i < 4; i++) plan.push({ span: 6, rowType: 'pair' });
+    remaining -= 4;
+  } else if (remaining % 3 === 2) {
+    // Lead with one 2-card row so remainder is divisible by 3
+    plan.push({ span: 6, rowType: 'pair' }, { span: 6, rowType: 'pair' });
+    remaining -= 2;
+  }
+  for (let i = 0; i < remaining; i++) {
+    plan.push({ span: 4, rowType: 'triple' });
+  }
+  return plan;
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy textarea copy
+    }
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initAmbientEmbers();
   initCursorSlashTrail();
@@ -30,6 +119,8 @@ document.addEventListener('DOMContentLoaded', () => {
   intro.play();
 
   // DOM References
+  const siteHeader = document.querySelector('.site-header');
+  const controlsSection = document.querySelector('.controls-section');
   const tabsContainer = document.getElementById('chapter-tabs');
   const chroniclesGrid = document.getElementById('chronicles-grid');
   const grid = document.getElementById('gallery-grid');
@@ -50,6 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Native <dialog> Lightbox references
   const lightbox = document.getElementById('photo-lightbox');
+  const lbStage = document.getElementById('lb-stage');
   const lbImg = document.getElementById('lb-img');
   const lbJp = document.getElementById('lb-jp');
   const lbTitle = document.getElementById('lb-title');
@@ -69,6 +161,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const lbSlideshowFill = document.getElementById('lb-slideshow-fill');
   const copyToast = document.getElementById('copy-toast');
 
+  // Dynamically synchronize CSS --header-sticky-top and --sticky-offset so sticky controls
+  // sit flush below the header (without mutating header min-height!) and #gallery-section
+  // scrollIntoView never hides its heading behind sticky bars.
+  function syncStickyMetrics() {
+    if (!siteHeader) return;
+    const headerHeight = Math.ceil(siteHeader.getBoundingClientRect().height);
+    const controlsHeight = controlsSection
+      ? Math.ceil(controlsSection.getBoundingClientRect().height)
+      : 0;
+    const isStickyControls =
+      controlsSection && getComputedStyle(controlsSection).position === 'sticky';
+    const stickyOffset = isStickyControls ? headerHeight + controlsHeight + 16 : 16;
+
+    document.documentElement.style.setProperty('--header-sticky-top', `${headerHeight}px`);
+    document.documentElement.style.setProperty('--sticky-offset', `${stickyOffset}px`);
+  }
+
+  syncStickyMetrics();
+  window.addEventListener('resize', syncStickyMetrics, { passive: true });
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(syncStickyMetrics);
+    if (siteHeader) ro.observe(siteHeader);
+    if (controlsSection) ro.observe(controlsSection);
+  }
+
   // Bind Drive links
   document.querySelectorAll('[data-drive-link]').forEach((el) => {
     el.setAttribute('href', DRIVE_FOLDER_URL);
@@ -81,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeLightboxIndex = 0;
   let stepTimer = null;
   let toastTimeout = null;
+  let toastHidePopoverTimeout = null;
 
   // Slideshow state
   const SLIDESHOW_DURATION_MS = 4800;
@@ -88,12 +206,46 @@ document.addEventListener('DOMContentLoaded', () => {
   let slideshowRaf = null;
   let slideshowStart = 0;
 
+  // Top-Layer aware toast: uses Popover API when available so it renders ABOVE <dialog>
   function showToast(message) {
     if (!copyToast) return;
-    copyToast.textContent = message;
-    copyToast.classList.add('is-shown');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => copyToast.classList.remove('is-shown'), 2600);
+    clearTimeout(toastHidePopoverTimeout);
+    copyToast.textContent = message;
+
+    const hasPopoverApi =
+      typeof copyToast.showPopover === 'function' && typeof copyToast.hidePopover === 'function';
+    if (hasPopoverApi) {
+      try {
+        // Re-promote to top of the Top Layer so it always appears above an already-open <dialog>
+        if (copyToast.matches(':popover-open')) {
+          copyToast.hidePopover();
+        }
+        copyToast.showPopover();
+      } catch {
+        // Ignore if environment does not support popover state
+      }
+    }
+
+    // Trigger CSS entrance transition cleanly on next frame
+    requestAnimationFrame(() => {
+      copyToast.classList.add('is-shown');
+    });
+
+    toastTimeout = setTimeout(() => {
+      copyToast.classList.remove('is-shown');
+      if (hasPopoverApi) {
+        toastHidePopoverTimeout = setTimeout(() => {
+          try {
+            if (copyToast.matches(':popover-open')) {
+              copyToast.hidePopover();
+            }
+          } catch {
+            // Ignore
+          }
+        }, 280);
+      }
+    }, 2600);
   }
 
   // Scroll Progress Nichirin Blade Bar
@@ -126,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     },
-    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    { threshold: 0.06, rootMargin: '0px 0px -16px 0px' }
   );
 
   // Switch active chapter with signature Hinokami Breathing Form slash transition
@@ -146,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderGallery();
         grid.classList.remove('is-slashing');
         if (scrollToGallery && gallerySection) {
+          syncStickyMetrics();
           gallerySection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       },
@@ -295,12 +448,26 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const useFeaturedLayout = activeChapter === 'all' && !q;
+    const isAllUnfiltered = activeChapter === 'all' && !q;
+    const bentoPlan = computeBentoPlan(filteredPhotos.length, isAllUnfiltered);
+    const hasOddCount = filteredPhotos.length % 2 === 1;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     filteredPhotos.forEach((photo, idx) => {
+      const slot = bentoPlan[idx] || { span: 4, rowType: 'triple' };
+      const classes = ['gallery-card', 'reveal-katana'];
+      if (slot.span !== 4) {
+        classes.push(`gallery-card--span-${slot.span}`);
+      }
+      if (slot.rowType === 'pair' || slot.rowType === 'triple') {
+        classes.push(`gallery-card--row-${slot.rowType}`);
+      }
+      if (hasOddCount && idx === filteredPhotos.length - 1) {
+        classes.push('gallery-card--tablet-full');
+      }
+
       const article = document.createElement('article');
-      const isFeatured = useFeaturedLayout && photo.featured;
-      article.className = `gallery-card reveal-katana${isFeatured ? ' gallery-card--featured' : ''}`;
+      article.className = classes.join(' ');
       article.tabIndex = 0;
       article.setAttribute('role', 'button');
       article.setAttribute('aria-label', `Xem chi tiết ảnh: ${photo.title}`);
@@ -360,8 +527,9 @@ document.addEventListener('DOMContentLoaded', () => {
       body.append(title, caption, meta);
       article.append(media, body);
 
-      // Interactive pointer-tracking flame glow + subtle 3D katana tilt
+      // Interactive pointer-tracking flame glow + subtle 3D katana tilt (mouse only)
       article.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || prefersReducedMotion) return;
         const rect = article.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
@@ -406,7 +574,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function startSlideshow() {
-    if (!filteredPhotos.length) return;
+    if (filteredPhotos.length <= 1) {
+      showToast('Cần ít nhất 2 ảnh trong danh sách để trình chiếu tự động');
+      return;
+    }
     isSlideshowRunning = true;
     slideshowStart = performance.now();
     if (lbPlayBtn) {
@@ -472,6 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ch = CHAPTERS.find((c) => c.id === photo.chapter);
     const style = ch?.transitionStyle || 'waltz';
 
+    // Let the Kimetsu slash sweep cleanly across the screen before Top-Layer <dialog> appears
     slashTransition.run(
       photo.chapterLabel,
       photo.jpTag,
@@ -479,6 +651,9 @@ document.addEventListener('DOMContentLoaded', () => {
         populateLightbox(idx);
         if (!lightbox.open) {
           lightbox.showModal();
+          // Focus dialog container (tabindex=-1) so Space toggles slideshow immediately
+          // instead of triggering the auto-focused Prev button.
+          lightbox.focus({ preventScroll: true });
         }
         if (autoPlay) {
           startSlideshow();
@@ -486,24 +661,29 @@ document.addEventListener('DOMContentLoaded', () => {
           stopSlideshow();
         }
       },
-      style
+      style,
+      0.52
     );
   }
 
   function stepLightbox(delta, fromSlideshow = false) {
-    if (!filteredPhotos.length) return;
+    if (filteredPhotos.length <= 1) return;
     if (!fromSlideshow) {
       sfx.playChime(delta > 0 ? 698.46 : 587.33);
       if (isSlideshowRunning) {
         slideshowStart = performance.now();
       }
     }
+    // Update index synchronously so rapid clicks never lose steps
     const nextIdx = (activeLightboxIndex + delta + filteredPhotos.length) % filteredPhotos.length;
+    activeLightboxIndex = nextIdx;
+
     clearTimeout(stepTimer);
     lbImg.style.opacity = '0.2';
     lbImg.style.transform = `translateX(${delta > 0 ? '-18px' : '18px'}) scale(0.98)`;
     stepTimer = setTimeout(() => {
-      populateLightbox(nextIdx);
+      if (!lightbox.open) return;
+      populateLightbox(activeLightboxIndex);
       lbImg.style.opacity = '1';
       lbImg.style.transform = 'none';
     }, 135);
@@ -552,8 +732,41 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   lightbox.addEventListener('close', () => {
+    clearTimeout(stepTimer);
+    stepTimer = null;
+    lbImg.style.opacity = '1';
+    lbImg.style.transform = 'none';
     stopSlideshow();
   });
+
+  // Mobile touch swipe navigation on Lightbox stage
+  if (lbStage) {
+    let touchStartX = 0;
+    let touchStartY = 0;
+    lbStage.addEventListener(
+      'touchstart',
+      (e) => {
+        const t = e.touches[0];
+        if (!t) return;
+        touchStartX = t.clientX;
+        touchStartY = t.clientY;
+      },
+      { passive: true }
+    );
+    lbStage.addEventListener(
+      'touchend',
+      (e) => {
+        const t = e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - touchStartX;
+        const dy = t.clientY - touchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stepLightbox(dx < 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+  }
 
   lbCloseBtn.addEventListener('click', () => lightbox.close());
   lbPrevBtn.addEventListener('click', () => stepLightbox(-1));
@@ -569,8 +782,15 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       stepLightbox(1);
     } else if (e.key === ' ') {
-      const tag = document.activeElement?.tagName;
-      if (tag !== 'BUTTON' && tag !== 'A') {
+      const active = document.activeElement;
+      const keepDefault =
+        active &&
+        (active.tagName === 'A' ||
+          active.tagName === 'INPUT' ||
+          active.id === 'lb-copy-btn' ||
+          active.id === 'lb-close-btn' ||
+          active.id === 'lb-play-btn');
+      if (!keepDefault) {
         e.preventDefault();
         toggleSlideshow();
       }
@@ -582,11 +802,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const photo = filteredPhotos[activeLightboxIndex];
     if (!photo) return;
     const text = `${photo.title}\n${photo.caption}\nĐịa điểm: ${photo.location} | Sự kiện: ${photo.occasion}\n(Nguồn: ${photo.sourceName} – ${photo.sourceUrl})`;
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextSafe(text);
+    if (ok) {
       sfx.playChime(880);
       showToast('Đã sao chép chú thích & nguồn báo chí!');
-    } catch {
+    } else {
       showToast('Không thể tự copy – bạn hãy bôi đen chú thích bên trên nhé!');
     }
   });
@@ -600,11 +820,11 @@ document.addEventListener('DOMContentLoaded', () => {
           `[${p.index}] ${p.title}\n- Sự kiện: ${p.chapterLabel} (${p.occasion})\n- Địa điểm: ${p.location}\n- Chú thích: ${p.caption}\n- Nguồn: ${p.sourceName} (${p.sourceUrl})`
       ).join('\n\n');
 
-      try {
-        await navigator.clipboard.writeText(header + body);
+      const ok = await copyTextSafe(header + body);
+      if (ok) {
         sfx.playChime(880);
         showToast('Đã sao chép trọn bộ danh mục 16 ảnh & nguồn trích dẫn!');
-      } catch {
+      } else {
         showToast('Trình duyệt chặn clipboard – hãy mở Google Drive để xem file danh mục nhé!');
       }
     });
@@ -616,11 +836,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderGallery();
   });
 
-  // Replay Tanjiro Opening Slash (with sound!)
+  // Replay Tanjiro Opening Slash (explicit user trigger — plays full motion with sound!)
   const replay = () => {
     sfx.unlock();
+    if (lightbox.open) lightbox.close();
     window.scrollTo({ top: 0, behavior: 'instant' });
-    intro.play();
+    intro.play({ force: true });
   };
   if (replayIntroBtn) replayIntroBtn.addEventListener('click', replay);
   if (heroReplayBtn) heroReplayBtn.addEventListener('click', replay);

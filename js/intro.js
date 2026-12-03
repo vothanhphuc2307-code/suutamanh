@@ -6,12 +6,14 @@ export function createHinokamiIntro(sfx = null) {
   const overlay = document.getElementById('hinokami-intro');
   const canvas = document.getElementById('intro-slash-canvas');
   const skipBtn = document.getElementById('intro-skip-btn');
+  const tanjiroImg = overlay ? overlay.querySelector('.intro-tanjiro-img') : null;
   if (!overlay || !canvas) return { play: () => {}, finish: () => {} };
 
   const ctx = canvas.getContext('2d');
   let rafId = null;
   let timers = [];
   let isPlaying = false;
+  let playRunId = 0;
   let w = window.innerWidth;
   let h = window.innerHeight;
 
@@ -32,6 +34,7 @@ export function createHinokamiIntro(sfx = null) {
   }
 
   function finishIntro() {
+    playRunId++;
     clearAll();
     isPlaying = false;
     overlay.classList.remove(
@@ -43,18 +46,48 @@ export function createHinokamiIntro(sfx = null) {
     );
     overlay.classList.add('is-done');
     overlay.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('intro-locked');
+    document.body.classList.remove('intro-locked', 'force-intro-motion');
+    ctx.clearRect(0, 0, w, h);
   }
 
-  function play() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finishIntro();
-      return;
+  function waitForArtwork(maxWaitMs = 650) {
+    if (!tanjiroImg) return Promise.resolve();
+    if (tanjiroImg.complete && tanjiroImg.naturalWidth > 0) {
+      return typeof tanjiroImg.decode === 'function'
+        ? Promise.race([tanjiroImg.decode().catch(() => {}), new Promise((r) => setTimeout(r, 150))])
+        : Promise.resolve();
     }
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(cap);
+        tanjiroImg.removeEventListener('load', done);
+        tanjiroImg.removeEventListener('error', done);
+        resolve();
+      };
+      const cap = setTimeout(done, maxWaitMs);
+      tanjiroImg.addEventListener('load', done, { once: true });
+      tanjiroImg.addEventListener('error', done, { once: true });
+    });
+  }
+
+  function play(options = {}) {
+    const force = Boolean(options.force);
+    const reducedMotion =
+      !force && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     clearAll();
+    const runId = ++playRunId;
     isPlaying = true;
     document.body.classList.add('intro-locked');
+    if (force) {
+      document.body.classList.add('force-intro-motion');
+    } else {
+      document.body.classList.remove('force-intro-motion');
+    }
+
     overlay.setAttribute('aria-hidden', 'false');
     overlay.classList.remove(
       'is-done',
@@ -65,6 +98,53 @@ export function createHinokamiIntro(sfx = null) {
       'is-cleaving'
     );
 
+    resizeCanvas();
+
+    // Gentle reduced-motion sequence on auto-play: still showcases Tanjiro + clean Sun Breathing
+    // slash line without camera shake or bright strobe flash (explicit Replay plays full motion!)
+    if (reducedMotion) {
+      waitForArtwork(500).then(() => {
+        if (runId !== playRunId || !isPlaying) return;
+        overlay.classList.add('stage-focus');
+        // Draw static golden-crimson Hinokami blade line across the stage
+        const drawStaticSlash = () => {
+          ctx.clearRect(0, 0, w, h);
+          const p0 = { x: -w * 0.05, y: h * 0.78 };
+          const p1 = { x: w * 0.48, y: h * 0.44 };
+          const p2 = { x: w * 1.05, y: h * 0.22 };
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.lineCap = 'round';
+          const layers = [
+            [42, 'rgba(214, 18, 28, 0.45)', 24],
+            [18, 'rgba(255, 118, 0, 0.75)', 16],
+            [6, 'rgba(255, 236, 179, 0.92)', 8],
+          ];
+          for (const [lw, color, blur] of layers) {
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lw;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = blur;
+            ctx.stroke();
+          }
+          ctx.restore();
+        };
+        timers.push(setTimeout(drawStaticSlash, 520));
+        timers.push(setTimeout(finishIntro, 1550));
+      });
+      return;
+    }
+
+    waitForArtwork(650).then(() => {
+      if (runId !== playRunId || !isPlaying) return;
+      startChoreography();
+    });
+  }
+
+  function startChoreography() {
     resizeCanvas();
 
     const sparks = [];
@@ -84,7 +164,7 @@ export function createHinokamiIntro(sfx = null) {
       // Diagonal matching CSS clip-path: (0, 76%) -> (100%, 24%)
       return {
         p0: { x: -w * 0.06, y: h * 0.79 },
-        p1: { x: w * 0.48, y: h * 0.42 },
+        p1: { x: w * 0.48, y: h * 0.44 },
         p2: { x: w * 1.06, y: h * 0.21 },
       };
     }
@@ -120,7 +200,7 @@ export function createHinokamiIntro(sfx = null) {
       setTimeout(() => {
         overlay.classList.add('stage-focus');
         if (sfx) sfx.playUnsheathe();
-      }, 60)
+      }, 40)
     );
 
     // Stage 2: Blazing Hinokami Kagura Sun-Breathing Slash at 1.08s

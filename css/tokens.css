@@ -27,10 +27,10 @@
   --border-fire: rgba(255, 123, 0, 0.45);
   --border-crimson: rgba(230, 43, 43, 0.55);
 
-  /* Typography — Vietnamese diacritics fully supported */
-  --font-display: 'Playfair Display', 'Be Vietnam Pro', Georgia, serif;
-  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-jp: 'Shippori Mincho', 'Noto Serif JP', serif;
+  /* Typography — Vietnamese diacritics fully supported (avoid Georgia fallback on Windows) */
+  --font-display: 'Playfair Display', 'Be Vietnam Pro', 'Times New Roman', 'Segoe UI', serif;
+  --font-body: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-jp: 'Shippori Mincho', 'Noto Serif JP', 'Yu Mincho', serif;
 
   /* Radii & Shadows */
   --radius-sm: 6px;
@@ -45,5 +45,6 @@
 
   /* Layout */
   --container-max: 1320px;
-  --header-h: 72px;
+  --header-h: 82px;
+  --sticky-offset: 156px;
 }
