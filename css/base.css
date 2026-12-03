@@ -37,7 +37,8 @@ img {
 }
 
 button,
-input {
+input,
+select {
   font-family: inherit;
   color: inherit;
 }
@@ -68,7 +69,7 @@ a {
   height: 100%;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 /* Subtle Tanjiro Ichimatsu (Green-Black Checkered) Accent Strip */
@@ -83,7 +84,7 @@ a {
   background-size: 12px 12px;
   background-position: 0 0, 0 6px, 6px -6px, -6px 0;
   background-color: #090c0b;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 /* Subtle Traditional Asanoha Geometric Pattern Overlay */
@@ -92,7 +93,7 @@ a {
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.045;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23ffb703' stroke-width='0.8'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Cpath d='M32 0V64M0 32H64M16 16L48 48M48 16L16 48'/%3E%3C/g%3E%3C/svg%3E");
 }
 
@@ -112,21 +113,16 @@ a {
   white-space: nowrap;
 }
 
-/* Focus Visible Ring */
 :focus-visible {
   outline: 2px solid var(--fire-gold);
   outline-offset: 3px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  body:not(.force-intro-motion) *,
-  body:not(.force-intro-motion) *::before,
-  body:not(.force-intro-motion) *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+/* User-controlled reduced-motion mode (does NOT let Windows battery saver silently kill anime FX) */
+body.reduced-fx *,
+body.reduced-fx *::before,
+body.reduced-fx *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }

@@ -2,10 +2,12 @@
    Curated Press Photo Dataset — Biên Hòa, Đồng Nai (CLB Truyền Thông 12A5)
    ========================================================================== */
 
-export const DRIVE_FOLDER_URL =
+window.Hinokami = window.Hinokami || {};
+
+window.Hinokami.DRIVE_FOLDER_URL =
   'https://drive.google.com/drive/folders/12qSktJoh7C98tcV35akaA8jKcBC9LEd7';
 
-export const CHAPTERS = [
+window.Hinokami.CHAPTERS = [
   {
     id: 'all',
     numeral: '全',
@@ -99,7 +101,7 @@ export const CHAPTERS = [
   },
 ];
 
-export const PHOTOS = [
+window.Hinokami.PHOTOS = [
   {
     id: 'chua-ong-01',
     index: '01',

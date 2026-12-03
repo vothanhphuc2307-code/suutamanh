@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Opening Cinematic Intro — Tanjiro Hinokami Kagura (Sun Breathing) Slash
+   Opening Cinematic Intro — Ufotable Tanjiro Hinokami Kagura Sword Slash
    ========================================================================== */
 
 .hinokami-intro {
@@ -18,240 +18,322 @@
   pointer-events: none;
 }
 
-/* Two diagonal curtain halves that literally CLEAVE apart along the blade slash */
+/* Cinematic 2.39:1 Anime Letterbox Bars */
+.intro-letterbox {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(32px, 6.5vh, 66px);
+  background: #020103;
+  z-index: 8;
+  pointer-events: none;
+  transition: transform 0.65s var(--ease-slash);
+}
+.intro-letterbox--top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 183, 3, 0.25);
+}
+.intro-letterbox--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(230, 43, 43, 0.28);
+}
+.hinokami-intro.is-cleaving .intro-letterbox--top {
+  transform: translateY(-110%);
+}
+.hinokami-intro.is-cleaving .intro-letterbox--bottom {
+  transform: translateY(110%);
+}
+
+/* Two diagonal curtain halves that literally CLEAVE apart along Tanjiro's blade cut */
 .intro-half {
   position: absolute;
   inset: -6%;
-  background: radial-gradient(circle at 50% 48%, #1d090d 0%, #090508 55%, #020103 100%);
-  transition: transform 0.95s var(--ease-slash), opacity 0.85s ease;
+  background: radial-gradient(circle at 50% 48%, #22090f 0%, #090408 54%, #020103 100%);
+  transition: transform 1.05s var(--ease-slash), opacity 0.9s ease, filter 0.35s ease;
   will-change: transform, opacity;
 }
 
 .intro-half--top {
-  clip-path: polygon(0 0, 100% 0, 100% 24.4%, 0 76.4%);
+  clip-path: polygon(0 0, 100% 0, 100% 24%, 0 76%);
 }
 
 .intro-half--bottom {
-  clip-path: polygon(0 75.8%, 100% 23.8%, 100% 100%, 0 100%);
+  clip-path: polygon(0 76%, 100% 24%, 100% 100%, 0 100%);
 }
 
-/* Vertical Japanese Breathing Seal on Right Side of Intro */
-.intro-vertical-seal {
-  position: absolute;
-  right: clamp(1.25rem, 4.5vw, 3.5rem);
-  top: 50%;
-  transform: translateY(-50%) translateX(18px);
-  writing-mode: vertical-rl;
-  text-orientation: upright;
-  z-index: 4;
-  font-family: var(--font-jp);
-  font-size: clamp(1rem, 2vw, 1.5rem);
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  color: rgba(255, 246, 214, 0.88);
-  text-shadow:
-    0 0 14px rgba(255, 183, 3, 0.85),
-    0 0 30px rgba(230, 43, 43, 0.75);
-  padding: 0.9rem 0.55rem;
-  border-right: 2px solid rgba(255, 183, 3, 0.65);
-  border-left: 1px solid rgba(230, 43, 43, 0.45);
-  background: linear-gradient(180deg, transparent, rgba(16, 6, 12, 0.65) 20%, rgba(16, 6, 12, 0.65) 80%, transparent);
-  opacity: 0;
-  transition: opacity 0.6s ease 0.12s, transform 0.75s var(--ease-katana) 0.12s;
-  pointer-events: none;
-}
-
-.hinokami-intro.stage-focus .intro-vertical-seal,
-.hinokami-intro.stage-slash .intro-vertical-seal {
-  opacity: 1;
-  transform: translateY(-50%) translateX(0);
-}
-
-@media (max-width: 640px) {
-  .intro-vertical-seal {
-    display: none;
-  }
-}
-
-/* Molten glowing edge along the cleave line when splitting */
+/* Molten ember edge glow right before and during screen cleave */
+.hinokami-intro.stage-slash-2 .intro-half--top,
 .hinokami-intro.is-cleaving .intro-half--top {
-  transform: translate3d(-11%, -28%, 0) rotate(-1.8deg);
-  filter: drop-shadow(0 6px 18px rgba(255, 130, 0, 0.75));
+  filter: drop-shadow(0 0 28px rgba(255, 120, 0, 0.95));
+}
+
+.hinokami-intro.stage-slash-2 .intro-half--bottom,
+.hinokami-intro.is-cleaving .intro-half--bottom {
+  filter: drop-shadow(0 0 28px rgba(230, 35, 35, 0.95));
+}
+
+.hinokami-intro.is-cleaving .intro-half--top {
+  transform: translate3d(-16%, -34%, 0) rotate(-2.4deg);
   opacity: 0;
 }
 
 .hinokami-intro.is-cleaving .intro-half--bottom {
-  transform: translate3d(11%, 28%, 0) rotate(1.8deg);
-  filter: drop-shadow(0 -6px 18px rgba(255, 130, 0, 0.75));
+  transform: translate3d(16%, 34%, 0) rotate(2.4deg);
   opacity: 0;
 }
 
-/* Tanjiro Hinokami Kagura Artwork Stage
-   No z-index isolation so artwork blends seamlessly with sun aura & curtains */
+/* Tanjiro Hinokami Kagura Artwork Stage (no z-index isolation so lighten blends cleanly!) */
 .intro-stage {
   position: relative;
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
-  transition: opacity 0.55s ease, transform 0.7s var(--ease-katana);
+  transition: opacity 0.55s ease, transform 0.72s var(--ease-katana);
 }
 
 .hinokami-intro.is-cleaving .intro-stage {
   opacity: 0;
-  transform: scale(1.16);
+  transform: scale(1.22);
 }
 
+/* Radial molten sun aura behind Tanjiro */
+.intro-sun-aura {
+  position: absolute;
+  width: 78vmax;
+  height: 78vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 138, 0.45) 0%,
+    rgba(255, 110, 0, 0.3) 26%,
+    rgba(218, 22, 34, 0.16) 52%,
+    transparent 72%
+  );
+  filter: blur(28px);
+  transform: scale(0.28);
+  opacity: 0;
+  transition: transform 0.85s var(--ease-katana), opacity 0.55s ease;
+  pointer-events: none;
+}
+
+.hinokami-intro.stage-breath .intro-sun-aura {
+  transform: scale(0.88);
+  opacity: 0.75;
+}
+
+.hinokami-intro.stage-focus .intro-sun-aura {
+  transform: scale(1.15);
+  opacity: 1;
+}
+
+.hinokami-intro.stage-slash-1 .intro-sun-aura,
+.hinokami-intro.stage-slash-2 .intro-sun-aura {
+  transform: scale(1.65);
+  opacity: 1;
+}
+
+/* Tanjiro Artwork Container: seamless mix-blend-mode + soft feathered edge mask */
 .intro-artwork-wrap {
   position: relative;
-  width: min(1060px, 92vw);
-  max-height: 76dvh;
+  width: min(1140px, 96vw);
   aspect-ratio: 16 / 9;
   display: grid;
   place-items: center;
   mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 72%, transparent 100%);
-  mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 72%, transparent 100%);
-  transform: scale(0.86) translate3d(40px, 20px, 0);
+  -webkit-mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 99%);
+  mask-image: radial-gradient(ellipse 84% 82% at 50% 50%, #000 58%, transparent 99%);
+  transform: scale(0.76) translate3d(70px, 28px, 0) rotate(2deg);
   opacity: 0;
   transition:
-    transform 0.95s var(--ease-katana),
-    opacity 0.55s ease;
+    transform 0.78s var(--ease-katana),
+    opacity 0.45s ease;
 }
 
 .hinokami-intro.stage-focus .intro-artwork-wrap {
-  transform: scale(1.02) translate3d(0, 0, 0);
+  transform: scale(1.03) translate3d(0, 0, 0) rotate(0deg);
   opacity: 1;
 }
 
-.hinokami-intro.stage-slash .intro-artwork-wrap {
-  transform: scale(1.14) translate3d(-24px, -12px, 0) rotate(-1.5deg);
+.hinokami-intro.stage-slash-1 .intro-artwork-wrap {
+  transform: scale(1.13) translate3d(-24px, -10px, 0) rotate(-1.6deg);
+  opacity: 1;
+}
+
+.hinokami-intro.stage-slash-2 .intro-artwork-wrap {
+  transform: scale(1.24) translate3d(-44px, -18px, 0) rotate(-3.2deg);
+  opacity: 1;
 }
 
 .intro-tanjiro-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: brightness(0.7) contrast(1.18);
-  transition: filter 0.65s ease;
   user-select: none;
   -webkit-user-drag: none;
+  filter: brightness(0.72) contrast(1.18);
+  transition: filter 0.35s ease;
 }
 
 .hinokami-intro.stage-focus .intro-tanjiro-img {
-  filter: brightness(1.08) contrast(1.16) saturate(1.08);
+  filter: brightness(1.1) contrast(1.15) saturate(1.12) drop-shadow(0 0 38px rgba(255, 118, 0, 0.65));
 }
 
-.hinokami-intro.stage-slash .intro-tanjiro-img {
-  filter: brightness(1.36) contrast(1.24) saturate(1.15);
+.hinokami-intro.stage-slash-1 .intro-tanjiro-img,
+.hinokami-intro.stage-slash-2 .intro-tanjiro-img {
+  filter: brightness(1.42) contrast(1.26) saturate(1.24) drop-shadow(0 0 72px rgba(255, 196, 32, 0.95));
 }
 
-/* Radial molten aura behind Tanjiro */
-.intro-sun-aura {
+/* Dramatic Center Kanji Stamp ("全集中 · TOÀN TẬP TRUNG") before Tanjiro strikes */
+.intro-breath-stamp {
   position: absolute;
-  width: 68vmax;
-  height: 68vmax;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 214, 102, 0.36) 0%,
-    rgba(255, 106, 0, 0.24) 28%,
-    rgba(214, 24, 34, 0.14) 54%,
-    transparent 72%
-  );
-  filter: blur(26px);
-  transform: scale(0.4);
-  opacity: 0;
-  transition: transform 0.9s var(--ease-katana), opacity 0.6s ease;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
+  opacity: 0;
+  transform: scale(1.32);
+  transition: opacity 0.2s ease, transform 0.35s var(--ease-katana);
 }
 
-.hinokami-intro.stage-focus .intro-sun-aura {
+.hinokami-intro.stage-breath:not(.stage-focus) .intro-breath-stamp {
+  opacity: 1;
   transform: scale(1);
-  opacity: 1;
 }
 
-.hinokami-intro.stage-slash .intro-sun-aura {
-  transform: scale(1.5);
-  opacity: 1;
+.intro-breath-stamp__jp {
+  font-family: var(--font-jp);
+  font-size: clamp(3.2rem, 9.5vw, 7rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: #fffdf4;
+  text-shadow:
+    0 0 18px rgba(255, 224, 120, 1),
+    0 0 46px rgba(255, 110, 0, 0.98),
+    0 0 88px rgba(230, 30, 35, 0.95);
 }
 
-/* Japanese Calligraphy Breathing Technique Title */
+.intro-breath-stamp__vi {
+  margin-top: 0.4rem;
+  font-size: clamp(0.88rem, 1.8vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: var(--fire-gold);
+  text-shadow: 0 0 18px rgba(230, 43, 43, 0.9);
+}
+
+/* Top-Left Breathing Form Calligraphy Title */
 .intro-calligraphy {
   position: absolute;
-  top: clamp(1.5rem, 6vh, 3.5rem);
+  top: clamp(4.2rem, 10vh, 5.8rem);
   left: clamp(1.25rem, 5vw, 4rem);
-  z-index: 4;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   opacity: 0;
-  transform: translateY(-14px);
-  transition: opacity 0.55s ease, transform 0.65s var(--ease-katana);
+  transform: translateX(-28px);
+  transition: opacity 0.45s ease, transform 0.6s var(--ease-katana);
   pointer-events: none;
 }
 
 .hinokami-intro.stage-focus .intro-calligraphy,
-.hinokami-intro.stage-slash .intro-calligraphy {
+.hinokami-intro.stage-slash-1 .intro-calligraphy,
+.hinokami-intro.stage-slash-2 .intro-calligraphy {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateX(0);
 }
 
 .intro-jp-tag {
   font-family: var(--font-jp);
-  font-size: clamp(1.1rem, 2.5vw, 1.9rem);
+  font-size: clamp(1.3rem, 3.1vw, 2.35rem);
   font-weight: 700;
   letter-spacing: 0.22em;
   color: var(--fire-core);
   text-shadow:
-    0 0 12px rgba(255, 183, 3, 0.9),
-    0 0 28px rgba(230, 43, 43, 0.85);
+    0 0 14px rgba(255, 183, 3, 0.95),
+    0 0 36px rgba(230, 43, 43, 0.9);
 }
 
 .intro-vi-sub {
-  font-size: clamp(0.75rem, 1.3vw, 0.98rem);
+  font-size: clamp(0.78rem, 1.35vw, 1.02rem);
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--fire-gold);
   border-left: 3px solid var(--fire-crimson);
-  padding-left: 0.75rem;
+  padding-left: 0.78rem;
 }
 
-/* Bottom Event Title Teaser inside Intro */
+/* Vertical Japanese Breathing Seal on Right Edge */
+.intro-vertical-seal {
+  position: absolute;
+  right: clamp(1rem, 4.5vw, 3.5rem);
+  top: 50%;
+  transform: translateY(-50%) scale(0.92);
+  writing-mode: vertical-rl;
+  font-family: var(--font-jp);
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+  letter-spacing: 0.38em;
+  color: rgba(255, 224, 150, 0.92);
+  padding: 0.9rem 0.55rem;
+  border: 1px solid rgba(255, 183, 3, 0.48);
+  border-radius: 8px;
+  background: rgba(14, 5, 10, 0.75);
+  box-shadow: 0 0 28px rgba(230, 43, 43, 0.45);
+  opacity: 0;
+  transition: opacity 0.48s ease 0.1s, transform 0.6s var(--ease-katana) 0.1s;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.hinokami-intro.stage-focus .intro-vertical-seal,
+.hinokami-intro.stage-slash-1 .intro-vertical-seal,
+.hinokami-intro.stage-slash-2 .intro-vertical-seal {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+}
+
+/* Bottom Event Title Banner inside Intro */
 .intro-club-banner {
   position: absolute;
-  bottom: clamp(4.2rem, 8.5vh, 5.5rem);
+  bottom: clamp(4.6rem, 10.5vh, 6.4rem);
   left: 50%;
-  transform: translateX(-50%) translateY(14px);
-  z-index: 4;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 5;
   text-align: center;
   opacity: 0;
-  transition: opacity 0.5s ease 0.15s, transform 0.65s var(--ease-katana) 0.15s;
+  transition: opacity 0.45s ease 0.12s, transform 0.6s var(--ease-katana) 0.12s;
   pointer-events: none;
-  width: min(94vw, 860px);
+  width: min(94vw, 880px);
 }
 
 .hinokami-intro.stage-focus .intro-club-banner,
-.hinokami-intro.stage-slash .intro-club-banner {
+.hinokami-intro.stage-slash-1 .intro-club-banner,
+.hinokami-intro.stage-slash-2 .intro-club-banner {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
 
 .intro-club-banner span {
   display: inline-block;
-  padding: 0.35rem 1rem;
+  padding: 0.42rem 1.3rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 183, 3, 0.45);
-  background: rgba(12, 6, 10, 0.78);
+  border: 1px solid rgba(255, 183, 3, 0.52);
+  background: rgba(12, 6, 10, 0.86);
   color: var(--washi-ivory);
-  font-size: clamp(0.72rem, 1.2vw, 0.9rem);
-  letter-spacing: 0.16em;
+  font-size: clamp(0.74rem, 1.15vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  box-shadow: 0 0 20px rgba(255, 123, 0, 0.25);
+  box-shadow: 0 0 26px rgba(255, 123, 0, 0.35);
 }
 
-/* Live Canvas for Explosive Nichirin Fire Slash & Embers */
+/* Live Canvas for Explosive Nichirin Ukiyo-e Fire Slashes, Speedlines & Embers */
 #intro-slash-canvas {
   position: absolute;
   inset: 0;
@@ -261,57 +343,61 @@
   pointer-events: none;
 }
 
-/* White-gold impact flash frame */
-.intro-flash {
+/* Ufotable High-Contrast Black-Red-White Impact Frame */
+.intro-impact-frame {
   position: absolute;
   inset: 0;
   z-index: 7;
-  background: radial-gradient(circle at 50% 50%, #fffdf2 0%, #ffd166 40%, rgba(230, 43, 43, 0.4) 85%, transparent 100%);
-  opacity: 0;
   pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 50% 50%, #ffffff 0%, #ffe69c 22%, #e61c24 58%, #050204 100%);
+  mix-blend-mode: hard-light;
 }
 
-.hinokami-intro.flash-bang .intro-flash {
-  animation: hinokamiFlash 0.52s ease-out forwards;
+.hinokami-intro.impact-flash .intro-impact-frame {
+  animation: ufotableImpact 0.48s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
 }
 
-@keyframes hinokamiFlash {
-  0% { opacity: 0; }
-  18% { opacity: 0.92; }
-  100% { opacity: 0; }
+@keyframes ufotableImpact {
+  0% { opacity: 0; filter: invert(0); }
+  12% { opacity: 0.98; filter: invert(1) contrast(2.4); }
+  26% { opacity: 0.92; filter: invert(0) contrast(1.6); }
+  100% { opacity: 0; filter: invert(0); }
 }
 
-/* Impact camera shake on inner stage & canvas so outer curtains never expose underlying page */
+/* Impact camera shake scoped to inner stage + canvas so viewport edges never leak */
 .hinokami-intro.shake-impact .intro-stage,
 .hinokami-intro.shake-impact #intro-slash-canvas {
-  animation: katanaShake 0.42s linear;
+  animation: katanaShake 0.46s linear;
 }
 
 @keyframes katanaShake {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  15% { transform: translate3d(-10px, 7px, 0); }
-  30% { transform: translate3d(11px, -8px, 0); }
-  45% { transform: translate3d(-8px, -5px, 0); }
-  65% { transform: translate3d(7px, 5px, 0); }
-  85% { transform: translate3d(-3px, 2px, 0); }
+  12% { transform: translate3d(-14px, 9px, 0); }
+  24% { transform: translate3d(15px, -11px, 0); }
+  38% { transform: translate3d(-11px, -7px, 0); }
+  54% { transform: translate3d(9px, 8px, 0); }
+  72% { transform: translate3d(-5px, 4px, 0); }
+  88% { transform: translate3d(3px, -2px, 0); }
 }
 
 /* Skip button */
 .intro-skip-btn {
   position: absolute;
   right: clamp(1rem, 3vw, 2rem);
-  bottom: clamp(1rem, 3vh, 2rem);
-  z-index: 10;
+  bottom: clamp(0.7rem, 1.8vh, 1.35rem);
+  z-index: 12;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 1.15rem;
+  padding: 0.48rem 1.15rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 183, 3, 0.4);
-  background: rgba(13, 10, 15, 0.8);
+  border: 1px solid rgba(255, 183, 3, 0.48);
+  background: rgba(13, 10, 15, 0.85);
   backdrop-filter: blur(8px);
   color: var(--washi-ivory);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   cursor: pointer;
@@ -321,5 +407,11 @@
 .intro-skip-btn:hover {
   transform: translateY(-2px);
   border-color: var(--fire-gold);
-  background: rgba(230, 43, 43, 0.28);
+  background: rgba(230, 43, 43, 0.35);
+}
+
+@media (max-width: 720px) {
+  .intro-vertical-seal {
+    display: none;
+  }
 }
