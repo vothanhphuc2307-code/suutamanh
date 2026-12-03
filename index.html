@@ -44,22 +44,23 @@
   <link rel="stylesheet" href="./css/components.css" />
   <link rel="stylesheet" href="./css/chronicles.css" />
   <link rel="stylesheet" href="./css/slideshow.css" />
+  <link rel="stylesheet" href="./css/wallpaper3d.css" />
 </head>
 <body class="intro-locked">
-  <!-- Traditional Japanese Asanoha Backdrop & Ambient Floating Hinokami Embers -->
+  <!-- GPU WebGL 4K 3D Live Wallpaper Backdrop (Volumetric Fire Sky + 3D Ribbons + 3D Bokeh Embers) -->
+  <canvas id="live-wallpaper-3d" aria-hidden="true"></canvas>
   <div class="asanoha-bg" aria-hidden="true"></div>
-  <canvas id="ember-canvas" aria-hidden="true"></canvas>
   <canvas id="cursor-slash-canvas" aria-hidden="true"></canvas>
 
   <!-- ======================================================================
-       OPENING CINEMATIC: TANJIRO HINOKAMI KAGURA (SUN BREATHING) SWORD SLASH
+       OPENING 3D CINEMATIC: TANJIRO HINOKAMI KAGURA (SUN BREATHING) SWORD SLASH
        ====================================================================== -->
   <div
     id="hinokami-intro"
     class="hinokami-intro"
     role="dialog"
     aria-modal="true"
-    aria-label="Hiệu ứng mở đầu Tanjiro Hơi Thở Mặt Trời"
+    aria-label="Hiệu ứng mở đầu 3D Tanjiro Hơi Thở Mặt Trời"
   >
     <div class="intro-letterbox intro-letterbox--top" aria-hidden="true"></div>
     <div class="intro-letterbox intro-letterbox--bottom" aria-hidden="true"></div>
@@ -68,6 +69,7 @@
 
     <div class="intro-stage">
       <div class="intro-sun-aura" aria-hidden="true"></div>
+      <div class="intro-solar-ring-3d" aria-hidden="true"></div>
 
       <div class="intro-breath-stamp" aria-hidden="true">
         <span class="intro-breath-stamp__jp">全集中</span>
@@ -139,6 +141,62 @@
   </div>
 
   <!-- ======================================================================
+       FULLSCREEN 4K 3D LIVE WALLPAPER THEATER MODE (WALLPAPER ENGINE STYLE)
+       ====================================================================== -->
+  <div
+    id="live-wallpaper-overlay"
+    class="live-wallpaper-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-hidden="true"
+    aria-label="Chế độ Live Wallpaper 3D 4K Hinokami Kagura"
+  >
+    <div class="wp-cinema-bar wp-cinema-bar--top" aria-hidden="true"></div>
+    <div class="wp-cinema-bar wp-cinema-bar--bottom" aria-hidden="true"></div>
+
+    <div id="wp-3d-stage" class="wp-3d-stage">
+      <div class="wp-solar-ring wp-solar-ring--outer" aria-hidden="true"></div>
+      <div class="wp-solar-ring" aria-hidden="true"></div>
+      <canvas id="wp-live-canvas" class="wp-live-canvas" aria-hidden="true"></canvas>
+      <img
+        id="wp-live-img"
+        class="wp-live-img is-hidden"
+        src="./assets/tanjiro-hinokami.jpg"
+        alt="Tanjiro 3D Live Wallpaper Hơi Thở Mặt Trời"
+      />
+    </div>
+
+    <canvas id="wp-slash-canvas" aria-hidden="true"></canvas>
+
+    <div class="wp-hud wp-top-hud">
+      <div class="wp-brand-callout">
+        <span id="wp-scene-jp" class="wp-scene-jp">ヒノカミ神楽 · 円舞</span>
+        <span class="wp-scene-sub">Live Wallpaper 3D · Nhấp bất kỳ đâu để chém Hơi Thở Mặt Trời</span>
+      </div>
+      <div id="wp-fps-readout" class="wp-telemetry">30/30 FPS · 4K ULTRA</div>
+    </div>
+
+    <div class="wp-hud wp-bottom-hud">
+      <div id="wp-scene-bar" class="wp-scene-bar" role="group" aria-label="Chọn cảnh 3D Live Wallpaper"></div>
+      <button id="wp-fps-btn" class="wp-pill" type="button" title="Đổi tốc độ khung hình điện ảnh 24 / 30 / 60 FPS">
+        🎬 Đổi FPS
+      </button>
+      <button
+        id="wp-letterbox-btn"
+        class="wp-pill"
+        type="button"
+        aria-pressed="false"
+        title="Bật hoặc tắt khung điện ảnh 2.39:1"
+      >
+        🎞 Khung 2.39:1
+      </button>
+      <button id="wp-exit-btn" class="wp-pill wp-pill--exit" type="button">
+        ← Quay lại Triển lãm 12A5
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
        KIMETSU NO YAIBA MULTI-FORM SCENE TRANSITION OVERLAY
        ====================================================================== -->
   <canvas id="knb-transition-canvas" aria-hidden="true"></canvas>
@@ -163,6 +221,26 @@
 
       <nav class="header-actions" aria-label="Điều hướng nhanh">
         <button
+          id="fps-toggle-btn"
+          class="btn btn--ghost btn--sm fps-btn"
+          type="button"
+          title="Chuyển tốc độ khung hình điện ảnh: 30 FPS / 24 FPS / 60 FPS"
+        >
+          <span aria-hidden="true">🎬</span>
+          <span id="fps-toggle-label" class="fps-btn__badge">30 FPS</span>
+        </button>
+
+        <button
+          id="wallpaper-mode-btn"
+          class="btn btn--fire btn--sm"
+          type="button"
+          title="Mở chế độ Live Wallpaper 3D 4K toàn màn hình"
+        >
+          <span aria-hidden="true">🌌</span>
+          <span>Live 3D</span>
+        </button>
+
+        <button
           id="sound-toggle-btn"
           class="btn btn--ghost btn--sm sound-btn"
           type="button"
@@ -170,12 +248,12 @@
           title="Bật hoặc tắt hiệu ứng âm thanh kiếm Nhật Luân"
         >
           <span class="sound-btn__dot" aria-hidden="true"></span>
-          <span id="sound-toggle-label">Âm thanh: Bật</span>
+          <span id="sound-toggle-label">Âm thanh</span>
         </button>
 
         <button id="replay-intro-btn" class="btn btn--ghost btn--sm" type="button">
           <span aria-hidden="true">🔥</span>
-          <span>Xem lại Intro</span>
+          <span>Intro 3D</span>
         </button>
 
         <a
@@ -186,7 +264,7 @@
           class="btn btn--jade btn--sm"
         >
           <span aria-hidden="true">☁</span>
-          <span>Google Drive 12A5</span>
+          <span>Drive 12A5</span>
         </a>
       </nav>
     </div>
@@ -253,27 +331,48 @@
         <div class="hero-visual">
           <div class="hero-hanko" aria-hidden="true">
             <strong>12A5</strong>
-            <span>Sưu Tầm</span>
+            <span>4K 3D</span>
           </div>
 
           <div
             id="hero-featured-frame"
-            class="hero-frame"
+            class="hero-frame hero-frame--3d"
             role="button"
             tabindex="0"
-            aria-label="Mở ảnh tiêu biểu Đại cảnh Biên Hòa Đồng Nai 325 năm"
-            style="cursor: pointer;"
+            aria-label="Mở chế độ Live Wallpaper 3D hoặc ảnh tiêu biểu Biên Hòa Đồng Nai"
           >
+            <div class="hero-solar-ring-3d" aria-hidden="true"></div>
+            <span class="hero-live-pill" aria-hidden="true">
+              <span class="hero-live-pill__dot"></span>
+              <span>3D LIVE · 4K</span>
+            </span>
+            <canvas id="hero-live-canvas" class="hero-live-canvas" aria-hidden="true"></canvas>
             <img
-              src="./assets/photos/04_Con_duong_Anh_sang_02.jpg"
-              alt="Đại cảnh Biên Hòa Đồng Nai 325 năm rực rỡ tại Con đường ánh sáng Nguyễn Văn Trị"
+              id="hero-live-img"
+              class="hero-live-img is-hidden"
+              src="./assets/tanjiro-hinokami.jpg"
+              alt="Tanjiro 3D Live Wallpaper Hơi Thở Mặt Trời"
               loading="eager"
               decoding="async"
             />
             <div class="hero-frame__overlay">
-              <span class="hero-frame__tag">肆ノ型 · BIÊN HÒA 325 NĂM</span>
-              <p class="hero-frame__title">Con đường ánh sáng ven sông Đồng Nai</p>
+              <span id="hero-frame-tag" class="hero-frame__tag">ヒノカミ神楽 · 円舞</span>
+              <p id="hero-frame-title" class="hero-frame__title">Tanjiro · Hơi Thở Mặt Trời 3D Live</p>
             </div>
+          </div>
+
+          <div class="hero-3d-controls">
+            <div class="hero-3d-tabs" role="group" aria-label="Đổi khung cảnh 3D Live">
+              <button type="button" class="hero-scene-btn is-active" data-hero-scene="dragon">
+                🔥 Tanjiro 3D
+              </button>
+              <button type="button" class="hero-scene-btn" data-hero-scene="bien-hoa">
+                ✨ Biên Hòa 325 Năm
+              </button>
+            </div>
+            <button id="hero-wallpaper-btn" type="button" class="hero-scene-btn">
+              ⛶ Full Live Wallpaper
+            </button>
           </div>
         </div>
       </div>
@@ -527,9 +626,11 @@
 
   <!-- Classic deferred scripts: works BOTH on Vercel HTTPS AND double-clicking index.html locally -->
   <script defer src="./js/data.js"></script>
+  <script defer src="./js/cinema-clock.js"></script>
   <script defer src="./js/sfx.js"></script>
   <script defer src="./js/fx-engine.js"></script>
-  <script defer src="./js/particles.js"></script>
+  <script defer src="./js/wallpaper-3d.js"></script>
+  <script defer src="./js/live-stage-3d.js"></script>
   <script defer src="./js/cursor-slash.js"></script>
   <script defer src="./js/intro.js"></script>
   <script defer src="./js/transitions.js"></script>

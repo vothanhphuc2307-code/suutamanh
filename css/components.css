@@ -221,6 +221,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   z-index: 2;
+  transform: translateZ(18px);
 }
 
 .card-badge {

@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Opening Cinematic Intro — 4-Pose Animated Tanjiro Sakuga Choreography
-   Pose 1: Unsheathe Crouch -> Pose 2: Mid-Air Lunge -> Pose 3: Sun Dragon -> Pose 4: Aftermath
+   Opening 3D Cinematic Intro — 4-Pose Animated Tanjiro Sakuga Choreography
+   - Pure GPU-composited 3D perspective transforms (ZERO heavy CSS filter: blur!)
+   - True 3D Solar Mandala Ring + 3D Perspective Diagonal Curtain Cleave
+   - Translucent dark obsidian curtain lets live 3D WebGL Hinokami sky glow through
    ========================================================================== */
 
 .hinokami-intro {
@@ -12,6 +14,7 @@
   overflow: hidden;
   pointer-events: auto;
   background: transparent;
+  perspective: 1400px;
 }
 
 .hinokami-intro.is-done {
@@ -45,12 +48,17 @@
   transform: translateY(110%);
 }
 
-/* Two diagonal curtain halves that literally CLEAVE apart along Tanjiro's blade cut */
+/* Two diagonal curtain halves that CLEAVE apart in true 3D perspective! */
 .intro-half {
   position: absolute;
   inset: -6%;
-  background: radial-gradient(circle at 50% 48%, #22090f 0%, #090408 54%, #020103 100%);
-  transition: transform 1.05s var(--ease-slash), opacity 0.9s ease, filter 0.35s ease;
+  background: radial-gradient(
+    circle at 50% 48%,
+    #240812 0%,
+    #0b040a 52%,
+    #020104 100%
+  );
+  transition: transform 1.05s var(--ease-slash), opacity 0.9s ease;
   will-change: transform, opacity;
 }
 
@@ -62,81 +70,102 @@
   clip-path: polygon(0 76%, 100% 24%, 100% 100%, 0 100%);
 }
 
-.hinokami-intro.pose-3 .intro-half--top,
-.hinokami-intro.pose-4 .intro-half--top,
 .hinokami-intro.is-cleaving .intro-half--top {
-  filter: drop-shadow(0 0 28px rgba(255, 120, 0, 0.95));
-}
-
-.hinokami-intro.pose-3 .intro-half--bottom,
-.hinokami-intro.pose-4 .intro-half--bottom,
-.hinokami-intro.is-cleaving .intro-half--bottom {
-  filter: drop-shadow(0 0 28px rgba(230, 35, 35, 0.95));
-}
-
-.hinokami-intro.is-cleaving .intro-half--top {
-  transform: translate3d(-16%, -34%, 0) rotate(-2.4deg);
+  transform: perspective(1200px) translate3d(-18%, -36%, 90px) rotateX(12deg) rotateY(-10deg) rotateZ(-3deg);
   opacity: 0;
 }
 
 .hinokami-intro.is-cleaving .intro-half--bottom {
-  transform: translate3d(16%, 34%, 0) rotate(2.4deg);
+  transform: perspective(1200px) translate3d(18%, 36%, 90px) rotateX(-12deg) rotateY(10deg) rotateZ(3deg);
   opacity: 0;
 }
 
-/* Main Intro Stage (no z-index isolation so lighten blends seamlessly into radial sun aura!) */
+/* Main 3D Camera Intro Stage */
 .intro-stage {
   position: relative;
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
-  transition: opacity 0.55s ease, transform 0.72s var(--ease-katana);
+  transform-style: preserve-3d;
+  transition: opacity 0.55s ease, transform 0.55s var(--ease-katana);
+  will-change: transform, opacity;
 }
 
 .hinokami-intro.is-cleaving .intro-stage {
   opacity: 0;
-  transform: scale(1.22);
+  transform: perspective(1400px) translate3d(0, 0, 220px) scale(1.18);
 }
 
-/* Radial molten sun aura behind Tanjiro */
+/* Radial molten sun aura behind Tanjiro (pure soft gradient — zero runtime blur filter!) */
 .intro-sun-aura {
   position: absolute;
-  width: 80vmax;
-  height: 80vmax;
+  width: 92vmax;
+  height: 92vmax;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(255, 232, 138, 0.46) 0%,
-    rgba(255, 110, 0, 0.3) 26%,
-    rgba(218, 22, 34, 0.16) 52%,
-    transparent 72%
+    rgba(255, 232, 138, 0.42) 0%,
+    rgba(255, 110, 0, 0.28) 22%,
+    rgba(218, 22, 34, 0.14) 46%,
+    transparent 68%
   );
-  filter: blur(28px);
-  transform: scale(0.28);
+  transform: translateZ(-180px) scale(0.32);
   opacity: 0;
-  transition: transform 0.75s var(--ease-katana), opacity 0.45s ease;
+  transition: transform 0.72s var(--ease-katana), opacity 0.45s ease;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
-.hinokami-intro.stage-breath .intro-sun-aura { transform: scale(0.8); opacity: 0.65; }
-.hinokami-intro.pose-1 .intro-sun-aura { transform: scale(1.05); opacity: 0.9; }
-.hinokami-intro.pose-2 .intro-sun-aura { transform: scale(1.32); opacity: 1; }
-.hinokami-intro.pose-3 .intro-sun-aura { transform: scale(1.7); opacity: 1; }
-.hinokami-intro.pose-4 .intro-sun-aura { transform: scale(1.15); opacity: 0.85; }
+.hinokami-intro.stage-breath .intro-sun-aura { transform: translateZ(-180px) scale(0.82); opacity: 0.65; }
+.hinokami-intro.pose-1 .intro-sun-aura { transform: translateZ(-180px) scale(1.06); opacity: 0.88; }
+.hinokami-intro.pose-2 .intro-sun-aura { transform: translateZ(-180px) scale(1.3); opacity: 1; }
+.hinokami-intro.pose-3 .intro-sun-aura { transform: translateZ(-180px) scale(1.62); opacity: 1; }
+.hinokami-intro.pose-4 .intro-sun-aura { transform: translateZ(-180px) scale(1.15); opacity: 0.85; }
+
+/* 3D Tilted Rotating Hinokami Solar Mandala Ring behind Tanjiro */
+.intro-solar-ring-3d {
+  position: absolute;
+  width: min(68vh, 64vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 183, 3, 0.48);
+  box-shadow:
+    0 0 42px rgba(255, 123, 0, 0.35),
+    inset 0 0 42px rgba(230, 43, 43, 0.25);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateZ(-110px) rotateX(68deg) scale(0.5);
+  transition: opacity 0.45s ease;
+  animation: introSolarSpin 18s linear infinite;
+}
+
+.hinokami-intro.stage-breath .intro-solar-ring-3d,
+.hinokami-intro.pose-1 .intro-solar-ring-3d,
+.hinokami-intro.pose-2 .intro-solar-ring-3d,
+.hinokami-intro.pose-3 .intro-solar-ring-3d,
+.hinokami-intro.pose-4 .intro-solar-ring-3d {
+  opacity: 0.85;
+}
+
+@keyframes introSolarSpin {
+  0% { transform: translateZ(-110px) rotateX(68deg) rotateZ(0deg) scale(1); }
+  100% { transform: translateZ(-110px) rotateX(68deg) rotateZ(360deg) scale(1); }
+}
 
 /* ==========================================================================
-   4-Pose Animated Tanjiro Sakuga Stage (Real Multi-Keyframe Motion!)
+   4-Pose Animated 3D Tanjiro Sakuga Stage (GPU-Composited Only!)
    ========================================================================== */
 .intro-sakuga-stage {
   position: relative;
-  width: min(1180px, 96vw);
+  width: min(1220px, 96vw);
   aspect-ratio: 16 / 9;
   display: grid;
   place-items: center;
   mix-blend-mode: lighten;
-  -webkit-mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 62%, transparent 99%);
-  mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 62%, transparent 99%);
+  transform-style: preserve-3d;
+  -webkit-mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 64%, transparent 99%);
+  mask-image: radial-gradient(ellipse 88% 86% at 50% 50%, #000 64%, transparent 99%);
 }
 
 .sakuga-pose {
@@ -146,7 +175,7 @@
   place-items: center;
   opacity: 0;
   pointer-events: none;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .intro-tanjiro-img {
@@ -157,121 +186,107 @@
   -webkit-user-drag: none;
 }
 
-/* POSE 1: Coiled Crouch + Breathing Tremor & Camera Push-In */
+/* POSE 1: Coiled Crouch + 3D Camera Push-In */
 .hinokami-intro.pose-1 .sakuga-pose--1 {
   opacity: 1;
   animation: sakugaPose1 0.92s var(--ease-katana) forwards;
 }
 .hinokami-intro.pose-2 .sakuga-pose--1 {
-  /* Instant anime horizontal motion smear ghost as Tanjiro launches! */
-  animation: sakugaSmearOutLeft 0.18s ease-out forwards;
+  animation: sakugaSmearOutLeft 0.16s ease-out forwards;
 }
 @keyframes sakugaPose1 {
   0% {
     opacity: 0;
-    transform: translate3d(55px, 24px, 0) scale(0.86);
-    filter: brightness(0.75) contrast(1.15);
+    transform: translate3d(65px, 24px, -120px) scale(0.84) rotateY(-10deg);
   }
-  22% {
+  24% {
     opacity: 1;
-    transform: translate3d(8px, 6px, 0) scale(0.98);
-    filter: brightness(1.08) contrast(1.15);
+    transform: translate3d(8px, 6px, 0) scale(0.98) rotateY(-2deg);
   }
   65% {
     opacity: 1;
-    transform: translate3d(-4px, 12px, 0) scale(1.04) skewX(-1.5deg);
-    filter: brightness(1.16) contrast(1.2) drop-shadow(0 0 32px rgba(255, 130, 0, 0.7));
+    transform: translate3d(-4px, 10px, 35px) scale(1.04) rotateY(2deg) skewX(-1.5deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(-12px, 18px, 0) scale(1.09) skewX(-3deg);
-    filter: brightness(1.3) contrast(1.25) drop-shadow(0 0 46px rgba(255, 180, 30, 0.9));
+    transform: translate3d(-12px, 16px, 60px) scale(1.09) rotateY(4deg) skewX(-2.5deg);
   }
 }
 
-/* POSE 2: Explosive Mid-Air Diagonal Lunge & Overhead Flame Strike */
+/* POSE 2: Explosive Mid-Air 3D Diagonal Lunge */
 .hinokami-intro.pose-2 .sakuga-pose--2 {
   opacity: 1;
   animation: sakugaPose2 0.72s cubic-bezier(0.12, 0.92, 0.22, 1) forwards;
 }
 .hinokami-intro.pose-3 .sakuga-pose--2 {
-  animation: sakugaSmearOutSlash 0.16s ease-out forwards;
+  animation: sakugaSmearOutSlash 0.15s ease-out forwards;
 }
 @keyframes sakugaPose2 {
   0% {
-    opacity: 0.4;
-    transform: translate3d(170px, -72px, 0) scale(0.86) rotate(5deg) skewX(-8deg);
-    filter: brightness(1.6) blur(5px);
+    opacity: 0.45;
+    transform: translate3d(170px, -68px, -160px) scale(0.86) rotateY(14deg) rotateZ(5deg) skewX(-6deg);
   }
   22% {
     opacity: 1;
-    transform: translate3d(18px, -8px, 0) scale(1.05) rotate(0.5deg) skewX(0deg);
-    filter: brightness(1.22) contrast(1.18) drop-shadow(0 0 44px rgba(255, 118, 0, 0.85));
+    transform: translate3d(16px, -6px, 20px) scale(1.05) rotateY(2deg) rotateZ(0.5deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(-48px, 24px, 0) scale(1.15) rotate(-3deg);
-    filter: brightness(1.36) contrast(1.24) drop-shadow(0 0 65px rgba(255, 175, 25, 0.95));
+    transform: translate3d(-46px, 22px, 95px) scale(1.16) rotateY(-6deg) rotateZ(-3deg);
   }
 }
 
-/* POSE 3: Full Hinokami Kagura Sun Dragon Crescent Whip-Slash */
+/* POSE 3: Full Hinokami Kagura Sun Dragon 3D Whip-Slash */
 .hinokami-intro.pose-3 .sakuga-pose--3 {
   opacity: 1;
   animation: sakugaPose3 0.94s cubic-bezier(0.14, 0.96, 0.24, 1) forwards;
 }
 .hinokami-intro.pose-4 .sakuga-pose--3 {
-  animation: sakugaSmearOutSlash 0.18s ease-out forwards;
+  animation: sakugaSmearOutSlash 0.16s ease-out forwards;
 }
 @keyframes sakugaPose3 {
   0% {
-    opacity: 0.5;
-    transform: translate3d(-85px, 34px, 0) scale(0.95) rotate(-5deg) skewX(6deg);
-    filter: brightness(1.9) contrast(1.3) blur(4px);
+    opacity: 0.55;
+    transform: translate3d(-80px, 30px, -140px) scale(0.94) rotateY(-12deg) rotateZ(-5deg);
   }
   18% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.1) rotate(-0.8deg) skewX(0deg);
-    filter: brightness(1.35) contrast(1.22) saturate(1.2) drop-shadow(0 0 72px rgba(255, 195, 35, 0.95));
+    transform: translate3d(0, 0, 45px) scale(1.1) rotateY(0deg) rotateZ(-0.8deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(28px, -16px, 0) scale(1.22) rotate(1.8deg);
-    filter: brightness(1.42) contrast(1.25) saturate(1.25) drop-shadow(0 0 85px rgba(255, 120, 0, 0.95));
+    transform: translate3d(26px, -14px, 130px) scale(1.22) rotateY(7deg) rotateZ(1.8deg);
   }
 }
 
-/* POSE 4: Dramatic Warrior Landing Recoil & Molten Blade Follow-Through */
+/* POSE 4: Dramatic Warrior Landing 3D Recoil */
 .hinokami-intro.pose-4 .sakuga-pose--4 {
   opacity: 1;
   animation: sakugaPose4 0.85s var(--ease-katana) forwards;
 }
 @keyframes sakugaPose4 {
   0% {
-    opacity: 0.4;
-    transform: translate3d(68px, -28px, 0) scale(1.18) rotate(2deg);
-    filter: brightness(1.65) blur(3px);
+    opacity: 0.45;
+    transform: translate3d(64px, -24px, 90px) scale(1.16) rotateY(8deg) rotateZ(2deg);
   }
   26% {
     opacity: 1;
-    transform: translate3d(-6px, 6px, 0) scale(1.01) rotate(-0.5deg);
-    filter: brightness(1.14) contrast(1.16) drop-shadow(0 0 42px rgba(255, 100, 0, 0.78));
+    transform: translate3d(-6px, 6px, 15px) scale(1.01) rotateY(-2deg) rotateZ(-0.5deg);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1.05) rotate(0deg);
-    filter: brightness(1.18) contrast(1.18) drop-shadow(0 0 54px rgba(230, 45, 35, 0.82));
+    transform: translate3d(0, 0, 35px) scale(1.05) rotateY(0deg) rotateZ(0deg);
   }
 }
 
-/* Authentic Japanese Anime Smear-Frame Exit Ghosts */
+/* Authentic Japanese Anime Smear-Frame Exit Ghosts (GPU Transform Only!) */
 @keyframes sakugaSmearOutLeft {
-  0% { opacity: 0.85; transform: translate3d(-12px, 18px, 0) scaleX(1.18); filter: blur(3px) brightness(1.5); }
-  100% { opacity: 0; transform: translate3d(-180px, 0, 0) scaleX(1.65); filter: blur(12px) brightness(2); }
+  0% { opacity: 0.85; transform: translate3d(-12px, 16px, 60px) scaleX(1.18); }
+  100% { opacity: 0; transform: translate3d(-190px, 0, 120px) scaleX(1.62); }
 }
 @keyframes sakugaSmearOutSlash {
-  0% { opacity: 0.85; transform: scale(1.15) skewX(-8deg); filter: blur(4px) brightness(1.8); }
-  100% { opacity: 0; transform: translate3d(140px, -60px, 0) scale(1.38) skewX(-16deg); filter: blur(14px) brightness(2.2); }
+  0% { opacity: 0.85; transform: translate3d(0, 0, 60px) scale(1.14) skewX(-8deg); }
+  100% { opacity: 0; transform: translate3d(145px, -58px, 140px) scale(1.36) skewX(-16deg); }
 }
 
 /* Center Kanji Stamp ("全集中 · TOÀN TẬP TRUNG") before Pose 1 */
@@ -285,13 +300,13 @@
   justify-content: center;
   pointer-events: none;
   opacity: 0;
-  transform: scale(1.32);
+  transform: translateZ(80px) scale(1.32);
   transition: opacity 0.2s ease, transform 0.35s var(--ease-katana);
 }
 
 .hinokami-intro.stage-breath:not(.pose-1):not(.pose-2):not(.pose-3):not(.pose-4) .intro-breath-stamp {
   opacity: 1;
-  transform: scale(1);
+  transform: translateZ(80px) scale(1);
 }
 
 .intro-breath-stamp__jp {
@@ -326,7 +341,7 @@
   flex-direction: column;
   gap: 0.35rem;
   opacity: 0;
-  transform: translateX(-28px);
+  transform: translate3d(-28px, 0, 55px);
   transition: opacity 0.4s ease, transform 0.55s var(--ease-katana);
   pointer-events: none;
 }
@@ -336,7 +351,7 @@
 .hinokami-intro.pose-3 .intro-calligraphy,
 .hinokami-intro.pose-4 .intro-calligraphy {
   opacity: 1;
-  transform: translateX(0);
+  transform: translate3d(0, 0, 55px);
 }
 
 .intro-jp-tag {
@@ -365,7 +380,7 @@
   position: absolute;
   right: clamp(1rem, 4.5vw, 3.5rem);
   top: 50%;
-  transform: translateY(-50%) scale(0.92);
+  transform: translate3d(0, -50%, 50px) scale(0.92);
   writing-mode: vertical-rl;
   font-family: var(--font-jp);
   font-size: clamp(1rem, 1.8vw, 1.4rem);
@@ -374,7 +389,7 @@
   padding: 0.9rem 0.55rem;
   border: 1px solid rgba(255, 183, 3, 0.48);
   border-radius: 8px;
-  background: rgba(14, 5, 10, 0.75);
+  background: rgba(14, 5, 10, 0.78);
   box-shadow: 0 0 28px rgba(230, 43, 43, 0.45);
   opacity: 0;
   transition: opacity 0.45s ease, transform 0.55s var(--ease-katana);
@@ -387,7 +402,7 @@
 .hinokami-intro.pose-3 .intro-vertical-seal,
 .hinokami-intro.pose-4 .intro-vertical-seal {
   opacity: 1;
-  transform: translateY(-50%) scale(1);
+  transform: translate3d(0, -50%, 50px) scale(1);
 }
 
 /* Bottom Event Title Banner */
@@ -395,7 +410,7 @@
   position: absolute;
   bottom: clamp(4.2rem, 9.5vh, 5.8rem);
   left: 50%;
-  transform: translateX(-50%) translateY(16px);
+  transform: translate3d(-50%, 16px, 50px);
   z-index: 5;
   text-align: center;
   opacity: 0;
@@ -409,7 +424,7 @@
 .hinokami-intro.pose-3 .intro-club-banner,
 .hinokami-intro.pose-4 .intro-club-banner {
   opacity: 1;
-  transform: translateX(-50%) translateY(0);
+  transform: translate3d(-50%, 0, 50px);
 }
 
 .intro-club-banner span {
@@ -436,7 +451,7 @@
   pointer-events: none;
 }
 
-/* Ufotable High-Contrast Impact Frame */
+/* Ufotable High-Contrast Impact Frame (GPU opacity only) */
 .intro-impact-frame {
   position: absolute;
   inset: 0;
@@ -444,33 +459,30 @@
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(circle at 50% 50%, #ffffff 0%, #ffe69c 22%, #e61c24 58%, #050204 100%);
-  mix-blend-mode: hard-light;
+  mix-blend-mode: screen;
 }
 
 .hinokami-intro.impact-flash .intro-impact-frame {
-  animation: ufotableImpact 0.46s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
+  animation: ufotableImpact 0.42s cubic-bezier(0.2, 0.9, 0.2, 1) forwards;
 }
 
 @keyframes ufotableImpact {
-  0% { opacity: 0; filter: invert(0); }
-  12% { opacity: 0.98; filter: invert(1) contrast(2.4); }
-  26% { opacity: 0.92; filter: invert(0) contrast(1.6); }
-  100% { opacity: 0; filter: invert(0); }
+  0% { opacity: 0; }
+  16% { opacity: 0.96; }
+  100% { opacity: 0; }
 }
 
-.hinokami-intro.shake-impact .intro-stage,
 .hinokami-intro.shake-impact #intro-slash-canvas {
-  animation: katanaShake 0.46s linear;
+  animation: katanaShake 0.42s linear;
 }
 
 @keyframes katanaShake {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  12% { transform: translate3d(-14px, 9px, 0); }
-  24% { transform: translate3d(15px, -11px, 0); }
-  38% { transform: translate3d(-11px, -7px, 0); }
-  54% { transform: translate3d(9px, 8px, 0); }
-  72% { transform: translate3d(-5px, 4px, 0); }
-  88% { transform: translate3d(3px, -2px, 0); }
+  14% { transform: translate3d(-12px, 8px, 0); }
+  28% { transform: translate3d(13px, -10px, 0); }
+  44% { transform: translate3d(-9px, -6px, 0); }
+  62% { transform: translate3d(7px, 6px, 0); }
+  80% { transform: translate3d(-4px, 3px, 0); }
 }
 
 /* Skip button */
@@ -485,8 +497,7 @@
   padding: 0.46rem 1.15rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 183, 3, 0.48);
-  background: rgba(13, 10, 15, 0.85);
-  backdrop-filter: blur(8px);
+  background: rgba(13, 10, 15, 0.88);
   color: var(--washi-ivory);
   font-size: 0.82rem;
   font-weight: 600;

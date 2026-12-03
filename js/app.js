@@ -82,15 +82,16 @@
   document.addEventListener('DOMContentLoaded', () => {
     const { CHAPTERS, DRIVE_FOLDER_URL, PHOTOS } = H;
 
-    H.initAmbientEmbers();
+    if (H.initLiveWallpaper3D) H.initLiveWallpaper3D();
     H.initCursorSlashTrail();
 
     const sfx = H.createHinokamiSfx();
+    const liveStage3D = H.initLiveStage3D ? H.initLiveStage3D(sfx) : null;
     const intro = H.createHinokamiIntro(sfx);
     const slashTransition = H.createKatanaTransition(sfx);
     const slideshowFx = H.createSlideshowFx(sfx);
 
-    // Launch ufotable Tanjiro Sun Breathing opening slash immediately!
+    // Launch ufotable 3D Tanjiro Sun Breathing opening slash immediately!
     intro.play();
 
     // DOM References
@@ -107,6 +108,10 @@
     const replayIntroBtn = document.getElementById('replay-intro-btn');
     const heroReplayBtn = document.getElementById('hero-replay-btn');
     const heroFrame = document.getElementById('hero-featured-frame');
+    const heroWallpaperBtn = document.getElementById('hero-wallpaper-btn');
+    const wallpaperModeBtn = document.getElementById('wallpaper-mode-btn');
+    const fpsToggleBtn = document.getElementById('fps-toggle-btn');
+    const fpsLabelEl = document.getElementById('fps-toggle-label');
     const startSlideshowBtn = document.getElementById('start-slideshow-btn');
     const dossierSlideshowBtn = document.getElementById('dossier-slideshow-btn');
     const copyAllBtn = document.getElementById('copy-all-btn');
@@ -223,8 +228,45 @@
       soundToggleBtn.addEventListener('click', () => {
         const active = sfx.toggle();
         soundToggleBtn.setAttribute('aria-pressed', String(active));
-        if (soundLabelEl) soundLabelEl.textContent = active ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
+        if (soundLabelEl) soundLabelEl.textContent = active ? 'Âm thanh' : 'Tắt tiếng';
         showToast(active ? 'Đã bật âm thanh kiếm Nhật Luân & Hơi Thở Mặt Trời!' : 'Đã tắt âm thanh hiệu ứng');
+      });
+    }
+
+    // Cinema FPS Switcher (30 FPS default / 24 FPS Anime Film / 60 FPS Ultra)
+    if (H.clock) {
+      const syncFpsLabel = (fps) => {
+        if (fpsLabelEl) fpsLabelEl.textContent = `${fps} FPS`;
+      };
+      syncFpsLabel(H.clock.getTargetFps());
+      H.clock.onFpsChange(syncFpsLabel);
+
+      if (fpsToggleBtn) {
+        fpsToggleBtn.addEventListener('click', () => {
+          const next = H.clock.cycleFps();
+          sfx.playChime(next === 24 ? 587 : next === 30 ? 698 : 880);
+          const desc =
+            next === 24
+              ? 'Chế độ Điện ảnh Anime 24 FPS — chuẩn nhịp phim chiếu rạp, cực nhẹ máy!'
+              : next === 30
+                ? 'Chế độ 3D Cinema 30 FPS — mượt mà chuẩn Live Wallpaper 4K, không giật lag!'
+                : 'Chế độ Ultra 60 FPS — tốc độ khung hình tối đa cho màn hình tần số quét cao!';
+          showToast(desc);
+        });
+      }
+    }
+
+    if (wallpaperModeBtn && liveStage3D) {
+      wallpaperModeBtn.addEventListener('click', () => {
+        if (lightbox.open) lightbox.close();
+        liveStage3D.openWallpaperMode(liveStage3D.getHeroSceneId());
+      });
+    }
+
+    if (heroWallpaperBtn && liveStage3D) {
+      heroWallpaperBtn.addEventListener('click', () => {
+        if (lightbox.open) lightbox.close();
+        liveStage3D.openWallpaperMode(liveStage3D.getHeroSceneId());
       });
     }
 
@@ -665,7 +707,11 @@
     if (dossierSlideshowBtn) dossierSlideshowBtn.addEventListener('click', launchFullPresentation);
 
     if (heroFrame) {
-      const openHeroPhoto = () => {
+      const activateHeroFrame = () => {
+        if (liveStage3D && liveStage3D.getHeroSceneId() !== 'bien-hoa') {
+          liveStage3D.openWallpaperMode(liveStage3D.getHeroSceneId());
+          return;
+        }
         activeChapter = 'all';
         searchQuery = '';
         if (searchInput) searchInput.value = '';
@@ -675,11 +721,11 @@
         const idx = filteredPhotos.findIndex((p) => p.id === 'anh-sang-01');
         openLightbox(idx >= 0 ? idx : 0, false, false);
       };
-      heroFrame.addEventListener('click', openHeroPhoto);
+      heroFrame.addEventListener('click', activateHeroFrame);
       heroFrame.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          openHeroPhoto();
+          activateHeroFrame();
         }
       });
     }
@@ -798,6 +844,7 @@
 
     const replay = () => {
       sfx.unlock();
+      if (liveStage3D && liveStage3D.isWallpaperOpen()) liveStage3D.closeWallpaperMode();
       if (lightbox.open) lightbox.close();
       window.scrollTo({ top: 0, behavior: 'instant' });
       intro.play();

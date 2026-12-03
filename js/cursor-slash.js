@@ -1,5 +1,8 @@
 /* ==========================================================================
    Nichirin Katana Cursor Flame Trail & Click Spark Burst
+   - Synchronized to Hinokami.clock (zero competing rAF loop)
+   - Auto-sleeps when cursor is idle (0% idle CPU/GPU cost!)
+   - Triggers subtle 3D WebGL light pulse on click
    ========================================================================== */
 
 (function () {
@@ -13,18 +16,16 @@
     const ctx = canvas.getContext('2d');
     let w = 0;
     let h = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     const trail = [];
     const sparks = [];
-    const MAX_TRAIL = 20;
-    let rafId = null;
-    let lastTime = 0;
+    const MAX_TRAIL = 18;
+    let unsubClock = null;
 
     function resize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, window.innerWidth);
+      h = Math.max(1, window.innerHeight);
+      const dpr = H.clock ? H.clock.getRenderDpr(w, h, 2) : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -33,10 +34,16 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    function scheduleTick() {
-      if (!rafId) {
-        lastTime = performance.now();
-        rafId = requestAnimationFrame(tick);
+    function ensureTick() {
+      if (!unsubClock && H.clock) {
+        unsubClock = H.clock.subscribe('cursor-slash', tick);
+      }
+    }
+
+    function stopTick() {
+      if (unsubClock) {
+        unsubClock();
+        unsubClock = null;
       }
     }
 
@@ -46,7 +53,7 @@
         if (document.body.classList.contains('reduced-fx')) return;
         trail.push({ x: e.clientX, y: e.clientY, life: 1 });
         if (trail.length > MAX_TRAIL) trail.shift();
-        scheduleTick();
+        ensureTick();
       },
       { passive: true }
     );
@@ -55,8 +62,8 @@
       'pointerdown',
       (e) => {
         if (document.body.classList.contains('reduced-fx')) return;
-        for (let i = 0; i < 14; i++) {
-          const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+        for (let i = 0; i < 12; i++) {
+          const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
           const speed = 2.0 + Math.random() * 5.2;
           sparks.push({
             x: e.clientX,
@@ -68,18 +75,20 @@
             hue: Math.random() < 0.4 ? 46 : 12 + Math.random() * 24,
           });
         }
-        scheduleTick();
+        if (H.wallpaper3d && !document.body.classList.contains('wallpaper-mode')) {
+          H.wallpaper3d.triggerSlashPulse(e.clientX / Math.max(w, 1), e.clientY / Math.max(h, 1));
+        }
+        ensureTick();
       },
       { passive: true }
     );
 
-    function tick(now) {
-      const dt = Math.min(2.5, Math.max(0.25, (now - lastTime) / 16.67));
-      lastTime = now;
+    function tick(_now, dtSeconds) {
+      const step = Math.min(3.0, Math.max(0.25, dtSeconds * 60));
       ctx.clearRect(0, 0, w, h);
 
       for (let i = trail.length - 1; i >= 0; i--) {
-        trail[i].life -= 0.082 * dt;
+        trail[i].life -= 0.082 * step;
         if (trail[i].life <= 0) trail.splice(i, 1);
       }
 
@@ -122,28 +131,31 @@
         ctx.globalCompositeOperation = 'lighter';
         for (let i = sparks.length - 1; i >= 0; i--) {
           const s = sparks[i];
-          s.x += s.vx * dt;
-          s.y += s.vy * dt;
-          const drag = Math.pow(0.94, dt);
+          s.x += s.vx * step;
+          s.y += s.vy * step;
+          const drag = Math.pow(0.94, step);
           s.vx *= drag;
           s.vy *= drag;
-          s.life -= 0.052 * dt;
+          s.life -= 0.052 * step;
           if (s.life <= 0) {
             sparks.splice(i, 1);
             continue;
           }
-          ctx.fillStyle = `hsla(${s.hue}, 100%, 74%, ${s.life})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
-          ctx.fill();
+          if (H.fx && H.fx.drawGlowDot) {
+            H.fx.drawGlowDot(ctx, s.x, s.y, s.size * 2.6 * s.life, s.hue, s.life);
+          } else {
+            ctx.fillStyle = `hsla(${s.hue}, 100%, 74%, ${s.life})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size * s.life, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
+        ctx.globalAlpha = 1;
         ctx.restore();
       }
 
-      if (trail.length > 0 || sparks.length > 0) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        rafId = null;
+      if (trail.length === 0 && sparks.length === 0) {
+        stopTick();
       }
     }
   };

@@ -1,0 +1,517 @@
+/* ==========================================================================
+   4K 3D Live Wallpaper Engine UI & Multi-Plane 3D Depth Staging
+   - Full-viewport GPU WebGL 3D Backdrop Canvas (#live-wallpaper-3d)
+   - Hero 3D Live Diorama with Floating Z-Layers & Solar Halo Ring
+   - Fullscreen 4K Live Wallpaper Theater Mode (#live-wallpaper-overlay)
+   - Zero heavy CSS filter: blur() animations -> stays strictly GPU-composited
+   ========================================================================== */
+
+/* Full-Viewport WebGL 3D Hinokami Live Wallpaper Backdrop */
+#live-wallpaper-3d {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Smoothly hide normal page chrome while enjoying Fullscreen 3D Live Wallpaper Mode */
+body.wallpaper-mode {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+body.wallpaper-mode .site-header,
+body.wallpaper-mode main,
+body.wallpaper-mode .site-footer {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.42s ease;
+}
+
+/* Cinema FPS Indicator Dot */
+.fps-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.fps-btn__badge {
+  font-variant-numeric: tabular-nums;
+  color: var(--fire-gold);
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   HERO 3D LIVE WALLPAPER DIORAMA FRAME
+   ========================================================================== */
+.hero-visual {
+  position: relative;
+  perspective: 1200px;
+}
+
+.hero-frame--3d {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(255, 183, 3, 0.52);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 38px rgba(230, 43, 43, 0.28),
+    inset 0 0 0 1px rgba(255, 246, 214, 0.12);
+  background: radial-gradient(circle at 52% 48%, rgba(78, 14, 22, 0.72) 0%, rgba(10, 5, 12, 0.92) 72%);
+  aspect-ratio: 16 / 10;
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+}
+
+/* Rotating 3D Hinokami Solar Halo Ring behind Hero character */
+.hero-solar-ring-3d {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 82%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 183, 3, 0.45);
+  box-shadow:
+    0 0 36px rgba(255, 123, 0, 0.28),
+    inset 0 0 36px rgba(230, 43, 43, 0.22);
+  transform: translate(-50%, -50%) translateZ(-28px) rotateX(62deg);
+  pointer-events: none;
+  animation: solarRingSpin 26s linear infinite;
+}
+
+@keyframes solarRingSpin {
+  0% { transform: translate(-50%, -50%) translateZ(-28px) rotateX(62deg) rotateZ(0deg); }
+  100% { transform: translate(-50%, -50%) translateZ(-28px) rotateX(62deg) rotateZ(360deg); }
+}
+
+.hero-live-canvas,
+.hero-live-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-live-canvas {
+  z-index: 2;
+}
+
+.hero-live-img {
+  object-fit: contain;
+  z-index: 2;
+  mix-blend-mode: lighten;
+  animation: liveBreathFallback 5.2s ease-in-out infinite;
+}
+
+.hero-live-img.is-photo-mode {
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+.hero-live-canvas.is-hidden,
+.hero-live-img.is-hidden,
+.wp-live-canvas.is-hidden,
+.wp-live-img.is-hidden {
+  display: none;
+}
+
+@keyframes liveBreathFallback {
+  0%, 100% { transform: scale(1.02) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(0, -4px, 0); }
+}
+
+.hero-frame--3d .hero-frame__overlay {
+  z-index: 4;
+  transform: translateZ(26px);
+  background: linear-gradient(180deg, transparent 42%, rgba(7, 4, 10, 0.92) 100%);
+  pointer-events: none;
+}
+
+.hero-live-pill {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  background: rgba(10, 5, 12, 0.76);
+  border: 1px solid rgba(255, 183, 3, 0.48);
+  color: var(--fire-core);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: translateZ(30px);
+  pointer-events: none;
+}
+
+.hero-live-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fire-crimson);
+  box-shadow: 0 0 10px var(--fire-amber);
+  animation: emberPulse 1.6s ease-in-out infinite;
+}
+
+/* Scene Switcher + Fullscreen Live Wallpaper Bar under Hero Frame */
+.hero-3d-controls {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hero-3d-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.hero-scene-btn {
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 3, 0.24);
+  background: rgba(14, 9, 18, 0.72);
+  color: var(--washi-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-scene-btn:hover {
+  color: var(--washi-ivory);
+  border-color: rgba(255, 183, 3, 0.55);
+  transform: translateY(-1px);
+}
+
+.hero-scene-btn.is-active {
+  color: #fff;
+  border-color: var(--fire-gold);
+  background: linear-gradient(135deg, rgba(230, 43, 43, 0.82), rgba(255, 123, 0, 0.75));
+  box-shadow: 0 0 18px rgba(255, 123, 0, 0.35);
+}
+
+/* ==========================================================================
+   FULLSCREEN 4K 3D LIVE WALLPAPER THEATER OVERLAY
+   ========================================================================== */
+.live-wallpaper-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.45s var(--ease-katana);
+  cursor: crosshair;
+}
+
+.live-wallpaper-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Optional 2.39:1 Anamorphic Cinema Bars */
+.wp-cinema-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(36px, 7.2vh, 78px);
+  background: #020103;
+  z-index: 10;
+  pointer-events: none;
+  transition: transform 0.55s var(--ease-katana);
+}
+
+.wp-cinema-bar--top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 183, 3, 0.24);
+  transform: translateY(-110%);
+}
+
+.wp-cinema-bar--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(230, 43, 43, 0.24);
+  transform: translateY(110%);
+}
+
+.live-wallpaper-overlay.is-cinema-bars .wp-cinema-bar--top,
+.live-wallpaper-overlay.is-cinema-bars .wp-cinema-bar--bottom {
+  transform: translateY(0);
+}
+
+/* 3D Centered Live Wallpaper Stage */
+.wp-3d-stage {
+  position: relative;
+  width: min(1440px, 94vw);
+  max-height: 86vh;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  will-change: transform;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.wp-solar-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(74vh, 66vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 183, 3, 0.34);
+  box-shadow:
+    0 0 48px rgba(255, 123, 0, 0.24),
+    inset 0 0 48px rgba(230, 43, 43, 0.18);
+  transform: translate(-50%, -50%) translateZ(-120px) rotateX(66deg);
+  animation: wpRingSpin 32s linear infinite;
+  pointer-events: none;
+}
+
+.wp-solar-ring--outer {
+  width: min(92vh, 82vw);
+  border-style: dashed;
+  border-color: rgba(230, 43, 43, 0.35);
+  animation: wpRingSpinReverse 46s linear infinite;
+}
+
+@keyframes wpRingSpin {
+  0% { transform: translate(-50%, -50%) translateZ(-120px) rotateX(66deg) rotateZ(0deg); }
+  100% { transform: translate(-50%, -50%) translateZ(-120px) rotateX(66deg) rotateZ(360deg); }
+}
+
+@keyframes wpRingSpinReverse {
+  0% { transform: translate(-50%, -50%) translateZ(-160px) rotateX(68deg) rotateZ(360deg); }
+  100% { transform: translate(-50%, -50%) translateZ(-160px) rotateX(68deg) rotateZ(0deg); }
+}
+
+.wp-live-canvas,
+.wp-live-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 3;
+}
+
+.wp-live-img {
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 66%, transparent 99%);
+  mask-image: radial-gradient(ellipse 90% 88% at 50% 50%, #000 66%, transparent 99%);
+  animation: liveBreathFallback 5.4s ease-in-out infinite;
+}
+
+.wp-live-img.is-photo-mode {
+  mix-blend-mode: normal;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 183, 3, 0.45);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.8);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+#wp-slash-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+/* Auto-fading Wallpaper Engine Cinema HUD */
+.wp-hud {
+  position: absolute;
+  z-index: 14;
+  transition: opacity 0.45s ease, transform 0.45s var(--ease-katana);
+  cursor: default;
+}
+
+.wp-top-hud {
+  top: clamp(1rem, 3vh, 1.8rem);
+  left: clamp(1rem, 3vw, 2.2rem);
+  right: clamp(1rem, 3vw, 2.2rem);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.wp-brand-callout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.wp-scene-jp {
+  font-family: var(--font-jp);
+  font-size: clamp(1rem, 2.1vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--fire-core);
+  text-shadow: 0 0 18px rgba(255, 160, 30, 0.85);
+}
+
+.wp-scene-sub {
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fire-gold);
+  opacity: 0.88;
+}
+
+.wp-telemetry {
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 3, 0.38);
+  background: rgba(10, 5, 12, 0.72);
+  color: var(--fire-core);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.wp-bottom-hud {
+  bottom: clamp(0.85rem, 2.4vh, 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: fit-content;
+  max-width: calc(100vw - 1.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 18px;
+  background: rgba(10, 5, 14, 0.82);
+  border: 1px solid rgba(255, 183, 3, 0.34);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+}
+
+body.wallpaper-mode .copy-toast {
+  inset: auto auto 6.6rem 50%;
+}
+
+.wp-scene-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.wp-pill {
+  padding: 0.34rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 3, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--washi-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.wp-pill:hover {
+  color: #fff;
+  border-color: var(--fire-gold);
+  transform: translateY(-1px);
+}
+
+.wp-pill.is-active {
+  color: #fff;
+  border-color: var(--fire-gold);
+  background: linear-gradient(135deg, rgba(230, 43, 43, 0.88), rgba(255, 123, 0, 0.82));
+}
+
+.wp-pill--exit {
+  border-color: rgba(46, 196, 160, 0.48);
+  background: rgba(31, 138, 112, 0.24);
+  color: #c8faec;
+}
+
+.wp-pill--exit:hover {
+  background: rgba(31, 138, 112, 0.45);
+  border-color: var(--jade-glow);
+}
+
+.live-wallpaper-overlay.is-hud-hidden .wp-top-hud {
+  opacity: 0;
+  transform: translateY(-12px);
+}
+
+.live-wallpaper-overlay.is-hud-hidden .wp-bottom-hud {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3D GLASSMORPHIC DEPTH OVERLAY FOR MAIN WEBSITE SECTIONS
+   Lets the live 3D WebGL Hinokami Wallpaper breathe behind every card!
+   ========================================================================== */
+body {
+  background: #060308;
+}
+
+.site-header {
+  background: rgba(8, 4, 11, 0.72);
+}
+
+.controls-section {
+  background: rgba(10, 6, 14, 0.74);
+}
+
+.gallery-card {
+  background: rgba(20, 13, 25, 0.78);
+  border-color: rgba(255, 183, 3, 0.2);
+}
+
+.chronicle-card {
+  background: linear-gradient(135deg, rgba(24, 14, 28, 0.8), rgba(12, 7, 16, 0.86));
+}
+
+.dossier-card {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(230, 43, 43, 0.2), transparent 45%),
+    radial-gradient(circle at 10% 90%, rgba(31, 138, 112, 0.18), transparent 45%),
+    rgba(16, 10, 21, 0.82);
+}
+
+.site-footer {
+  background: rgba(5, 3, 8, 0.82);
+}
+
+@media (max-width: 720px) {
+  .wp-bottom-hud {
+    border-radius: 18px;
+    padding: 0.6rem;
+  }
+  .wp-top-hud {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

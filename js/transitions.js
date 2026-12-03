@@ -1,5 +1,7 @@
 /* ==========================================================================
    Kimetsu no Yaiba Page-Wide Scene Transitions — Ukiyo-e Multi-Form Slash Wipe
+   - Synchronized to Hinokami.clock (24 / 30 / 60 FPS)
+   - Triggers 3D WebGL wallpaper volumetric shockwave light pulse
    ========================================================================== */
 
 (function () {
@@ -20,9 +22,16 @@
     }
 
     const ctx = canvas.getContext('2d');
-    let rafId = null;
+    let unsubClock = null;
     let toastTimer = null;
     let pendingMidpoint = null;
+
+    function stopLoop() {
+      if (unsubClock) {
+        unsubClock();
+        unsubClock = null;
+      }
+    }
 
     function run(labelVi, labelJp, onMidpoint, style = 'waltz', midpointRatio = 0.36) {
       if (pendingMidpoint) {
@@ -37,14 +46,15 @@
         return;
       }
 
-      if (rafId) cancelAnimationFrame(rafId);
+      stopLoop();
       if (toastTimer) clearTimeout(toastTimer);
 
       if (sfx) sfx.playHinokamiSlash(0.85);
+      if (H.wallpaper3d) H.wallpaper3d.triggerSlashPulse(0.5, 0.5);
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = window.innerWidth;
-      const h = window.innerHeight;
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      const dpr = H.clock ? H.clock.getRenderDpr(w, h, 2) : Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(w * dpr);
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -85,7 +95,7 @@
         }
       }
 
-      function frame(now) {
+      function frame(now, dt) {
         const elapsed = now - start;
         const t = Math.min(1, elapsed / duration);
         ctx.clearRect(0, 0, w, h);
@@ -96,13 +106,11 @@
           fn();
         }
 
-        // Dramatic Taisho ink veil + anime speedlines
         const veilAlpha = t < 0.35 ? (t / 0.35) * 0.62 : Math.max(0, (1 - t) / 0.65) * 0.62;
         ctx.fillStyle = `rgba(7, 3, 9, ${veilAlpha})`;
         ctx.fillRect(0, 0, w, h);
         fx.drawSpeedlines(ctx, w, h, veilAlpha * 0.85, now, 'rgba(255, 198, 92, 0.55)');
 
-        // Expanding shockwave ring
         if (t > 0.16) {
           fx.drawShockwave(ctx, w * 0.5, h * 0.5, Math.max(w, h) * 0.65, (t - 0.16) / 0.72, 0.82);
         }
@@ -123,22 +131,22 @@
           });
           if (sweep < 1 && pts.length) {
             const tip = pts[pts.length - 1];
-            addSparks(tip.x, tip.y, r === 0 ? 12 : 6);
+            addSparks(tip.x, tip.y, r === 0 ? 11 : 5);
           }
         }
 
-        fx.updateAndDrawSparks(ctx, sparks);
+        fx.updateAndDrawSparks(ctx, sparks, dt);
 
-        if (t < 1) {
-          rafId = requestAnimationFrame(frame);
-        } else {
+        if (t >= 1) {
           ctx.clearRect(0, 0, w, h);
           canvas.classList.remove('is-active');
-          rafId = null;
+          stopLoop();
         }
       }
 
-      rafId = requestAnimationFrame(frame);
+      if (H.clock) {
+        unsubClock = H.clock.subscribe('scene-transition', frame);
+      }
     }
 
     return { run };
