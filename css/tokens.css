@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Design Tokens — Hinokami Kagura × Di Sản Biên Hòa – Đồng Nai (12A5)
+   ========================================================================== */
+
+:root {
+  /* Core Palette: Sumi Ink, Hinokami Sunfire, Vermilion Crimson, Tanjiro Jade */
+  --bg-void: #070508;
+  --bg-obsidian: #0d0a0f;
+  --bg-charcoal: #151018;
+  --bg-card: #19131d;
+  --bg-card-elevated: #221928;
+
+  --fire-core: #fff6d6;
+  --fire-gold: #ffb703;
+  --fire-amber: #ff7b00;
+  --fire-crimson: #e62b2b;
+  --fire-deep: #8c0b16;
+
+  --jade-haori: #1f8a70;
+  --jade-glow: #2ec4a0;
+
+  --washi-ivory: #f6efe2;
+  --washi-muted: #c9bfb2;
+  --washi-dim: #8a7f75;
+
+  --border-subtle: rgba(255, 183, 3, 0.14);
+  --border-fire: rgba(255, 123, 0, 0.45);
+  --border-crimson: rgba(230, 43, 43, 0.55);
+
+  /* Typography — Vietnamese diacritics fully supported */
+  --font-display: 'Playfair Display', 'Be Vietnam Pro', Georgia, serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-jp: 'Shippori Mincho', 'Noto Serif JP', serif;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-ember: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(230, 43, 43, 0.14);
+  --shadow-fire-strong: 0 0 24px rgba(255, 123, 0, 0.45), 0 0 60px rgba(230, 43, 43, 0.25);
+
+  /* Timing */
+  --ease-katana: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-slash: cubic-bezier(0.85, 0, 0.15, 1);
+
+  /* Layout */
+  --container-max: 1320px;
+  --header-h: 72px;
+}

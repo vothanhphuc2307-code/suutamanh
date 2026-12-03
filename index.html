@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biên Hòa – Đồng Nai Rực Sáng | CLB Truyền Thông 12A5 × Hinokami Kagura</title>
+  <meta
+    name="description"
+    content="Triển lãm ảnh phóng sự số tuyển chọn 16 khoảnh khắc thuộc 6 sự kiện nổi bật tại TP. Biên Hòa – Đồng Nai do CLB Truyền Thông Báo Chí Đa Phương Tiện Lớp 12A5 thực hiện, kết hợp hiệu ứng chuyển cảnh Hơi Thở Mặt Trời (Kimetsu no Yaiba)."
+  />
+  <meta name="theme-color" content="#0d0a0f" />
+
+  <!-- Open Graph / Social Sharing Preview for Vercel Deployment -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Biên Hòa – Đồng Nai Rực Sáng | Bộ Sưu Tập Ảnh Báo Chí Lớp 12A5" />
+  <meta
+    property="og:description"
+    content="16 ảnh phóng sự tuyển chọn từ 6 sự kiện văn hóa – lễ hội – thể thao nổi bật tại Biên Hòa, Đồng Nai với hiệu ứng chuyển cảnh Kimetsu no Yaiba – Hơi Thở Mặt Trời."
+  />
+  <meta property="og:image" content="./assets/photos/04_Con_duong_Anh_sang_02.jpg" />
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+
+  <!-- Preload Opening Tanjiro Hinokami Artwork for instant zero-lag slash intro -->
+  <link rel="preload" as="image" href="./assets/tanjiro-hinokami.jpg" fetchpriority="high" />
+
+  <!-- Google Fonts with full Vietnamese diacritics & Japanese Kanji calligraphy -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Shippori+Mincho:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Modular Frontend Stylesheets -->
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/base.css" />
+  <link rel="stylesheet" href="./css/intro.css" />
+  <link rel="stylesheet" href="./css/transitions.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/chronicles.css" />
+</head>
+<body class="intro-locked">
+  <!-- Traditional Japanese Asanoha Backdrop & Ambient Floating Hinokami Embers -->
+  <div class="asanoha-bg" aria-hidden="true"></div>
+  <canvas id="ember-canvas" aria-hidden="true"></canvas>
+  <canvas id="cursor-slash-canvas" aria-hidden="true"></canvas>
+
+  <!-- ======================================================================
+       OPENING CINEMATIC: TANJIRO HINOKAMI KAGURA (SUN BREATHING) SWORD SLASH
+       ====================================================================== -->
+  <div
+    id="hinokami-intro"
+    class="hinokami-intro"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Hiệu ứng mở đầu Tanjiro Hơi Thở Mặt Trời"
+  >
+    <div class="intro-half intro-half--top" aria-hidden="true"></div>
+    <div class="intro-half intro-half--bottom" aria-hidden="true"></div>
+
+    <div class="intro-stage">
+      <div class="intro-sun-aura" aria-hidden="true"></div>
+
+      <div class="intro-calligraphy" aria-hidden="true">
+        <span class="intro-jp-tag">ヒノカミ神楽 · 円舞</span>
+        <span class="intro-vi-sub">Hơi Thở Mặt Trời · Hỏa Thần Thần Lạc</span>
+      </div>
+
+      <div class="intro-vertical-seal" aria-hidden="true">日の呼吸 · 拾弐A伍</div>
+
+      <div class="intro-artwork-wrap">
+        <img
+          class="intro-tanjiro-img"
+          src="./assets/tanjiro-hinokami.jpg"
+          alt="Tanjiro Kamado rút kiếm Nhật Luân tung chiêu Hơi Thở Mặt Trời"
+          width="1408"
+          height="768"
+          fetchpriority="high"
+        />
+      </div>
+
+      <div class="intro-club-banner">
+        <span>CLB Truyền Thông Báo Chí Đa Phương Tiện · Lớp 12A5 · Biên Hòa – Đồng Nai</span>
+      </div>
+    </div>
+
+    <canvas id="intro-slash-canvas" aria-hidden="true"></canvas>
+    <div class="intro-flash" aria-hidden="true"></div>
+
+    <button id="intro-skip-btn" class="intro-skip-btn" type="button">
+      <span>Bỏ qua Intro</span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </div>
+
+  <!-- ======================================================================
+       KIMETSU NO YAIBA MULTI-FORM SCENE TRANSITION OVERLAY
+       ====================================================================== -->
+  <canvas id="knb-transition-canvas" aria-hidden="true"></canvas>
+  <div id="knb-chapter-toast" class="knb-chapter-toast" aria-live="polite">
+    <span id="knb-toast-jp" class="knb-chapter-toast__jp">ヒノカミ神楽 · 円舞</span>
+    <span id="knb-toast-vi" class="knb-chapter-toast__vi">Tất cả sự kiện</span>
+  </div>
+
+  <!-- ======================================================================
+       STICKY TAISHO HEADER & NICHIRIN SCROLL PROGRESS BAR
+       ====================================================================== -->
+  <header class="site-header">
+    <div class="ichimatsu-strip" aria-hidden="true"></div>
+    <div class="container header-inner">
+      <a href="#top" class="brand-lockup">
+        <div class="brand-seal" aria-hidden="true">12A5</div>
+        <div class="brand-text">
+          <span class="brand-title">Biên Hòa – Đồng Nai Rực Sáng</span>
+          <span class="brand-subtitle">CLB Truyền Thông Báo Chí Đa Phương Tiện</span>
+        </div>
+      </a>
+
+      <nav class="header-actions" aria-label="Điều hướng nhanh">
+        <button
+          id="sound-toggle-btn"
+          class="btn btn--ghost btn--sm sound-btn"
+          type="button"
+          aria-pressed="true"
+          title="Bật hoặc tắt hiệu ứng âm thanh kiếm Nhật Luân"
+        >
+          <span class="sound-btn__dot" aria-hidden="true"></span>
+          <span id="sound-toggle-label">Âm thanh: Bật</span>
+        </button>
+
+        <button id="replay-intro-btn" class="btn btn--ghost btn--sm" type="button">
+          <span aria-hidden="true">🔥</span>
+          <span>Xem lại Intro</span>
+        </button>
+
+        <a
+          data-drive-link
+          href="https://drive.google.com/drive/folders/12qSktJoh7C98tcV35akaA8jKcBC9LEd7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--jade btn--sm"
+        >
+          <span aria-hidden="true">☁</span>
+          <span>Google Drive 12A5</span>
+        </a>
+      </nav>
+    </div>
+    <div class="scroll-blade-track" aria-hidden="true">
+      <div id="scroll-blade-fill" class="scroll-blade-fill"></div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ====================================================================
+         CINEMATIC HERO SECTION
+         ==================================================================== -->
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Hồ sơ sưu tầm báo chí · Lớp 12A5</span>
+          </div>
+
+          <h1 class="hero-heading">
+            Dấu Ấn Di Sản &amp; Lễ Hội <span class="text-fire">Biên Hòa – Đồng Nai</span>
+          </h1>
+
+          <p class="hero-lead">
+            Bộ sưu tập <strong>16 ảnh phóng sự chọn lọc</strong> ghi lại trọn vẹn nhịp sống văn hóa,
+            tín ngưỡng, làng nghề gốm hơn 300 năm và sắc màu hiện đại của đất Trấn Biên – Biên Hòa,
+            trình diễn trong phong cách nghệ thuật chuyển cảnh <em>Kimetsu no Yaiba · Hơi Thở Mặt Trời</em>.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#gallery-section" class="btn btn--fire">
+              <span>Khám phá 16 ảnh phóng sự</span>
+              <span aria-hidden="true">↓</span>
+            </a>
+
+            <button id="start-slideshow-btn" class="btn btn--ghost" type="button">
+              <span aria-hidden="true">▶</span>
+              <span>Trình chiếu Full 16 ảnh</span>
+            </button>
+
+            <button id="hero-replay-btn" class="btn btn--jade" type="button">
+              <span aria-hidden="true">⚔</span>
+              <span>Tanjiro Chém Mở Màn</span>
+            </button>
+          </div>
+
+          <div class="hero-stats" aria-label="Thống kê bộ sưu tập">
+            <div class="stat-item">
+              <div class="stat-item__value">16</div>
+              <div class="stat-item__label">Ảnh báo chí chọn lọc</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-item__value">06</div>
+              <div class="stat-item__label">Sự kiện tiêu biểu</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-item__value">325+</div>
+              <div class="stat-item__label">Năm lịch sử Biên Hòa</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-hanko" aria-hidden="true">
+            <strong>12A5</strong>
+            <span>Sưu Tầm</span>
+          </div>
+
+          <div
+            id="hero-featured-frame"
+            class="hero-frame"
+            role="button"
+            tabindex="0"
+            aria-label="Mở ảnh tiêu biểu Đại cảnh Biên Hòa Đồng Nai 325 năm"
+            style="cursor: pointer;"
+          >
+            <img
+              src="./assets/photos/04_Con_duong_Anh_sang_02.jpg"
+              alt="Đại cảnh Biên Hòa Đồng Nai 325 năm rực rỡ tại Con đường ánh sáng Nguyễn Văn Trị"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="hero-frame__overlay">
+              <span class="hero-frame__tag">肆ノ型 · BIÊN HÒA 325 NĂM</span>
+              <p class="hero-frame__title">Con đường ánh sáng ven sông Đồng Nai</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6-EVENT BIÊN HÒA HERITAGE CHRONICLES (CLICK TO SLASH-JUMP)
+         ==================================================================== -->
+    <section class="chronicles-section" aria-labelledby="chronicles-heading">
+      <div class="container">
+        <div class="chronicles-header">
+          <div>
+            <p class="chronicles-eyebrow">六大行事 · LỤC ĐẠI SỰ KIỆN BIÊN HÒA</p>
+            <h2 id="chronicles-heading" class="chronicles-title">
+              6 Chương Di Sản &amp; 6 Chiêu Thức Chuyển Cảnh
+            </h2>
+          </div>
+          <p class="chronicles-sub">
+            Chọn bất kỳ sự kiện nào bên dưới để kích hoạt chiêu thức chuyển cảnh <strong>Hơi Thở Mặt Trời</strong> tương ứng và lọc nhanh toàn bộ ảnh phóng sự của sự kiện đó.
+          </p>
+        </div>
+
+        <div id="chronicles-grid" class="chronicles-grid"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         STICKY FILTER TABS & INSTANT VIETNAMESE SEARCH BAR
+         ==================================================================== -->
+    <section class="controls-section" aria-label="Bộ lọc sự kiện và tìm kiếm">
+      <div class="container controls-inner">
+        <div id="chapter-tabs" class="chapter-tabs" role="tablist" aria-label="Lọc theo sự kiện"></div>
+
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5" stroke-linecap="round"></path>
+          </svg>
+          <label for="gallery-search" class="sr-only">Tìm kiếm ảnh theo tên sự kiện, địa điểm hoặc nguồn</label>
+          <input
+            id="gallery-search"
+            type="search"
+            placeholder="Tìm ảnh: Chùa Ông, gốm, pháo hoa..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         MAIN 16-PHOTO EDITORIAL BENTO GALLERY
+         ==================================================================== -->
+    <section id="gallery-section" class="gallery-section" aria-labelledby="active-chapter-title">
+      <div class="container">
+        <div class="chapter-heading-bar">
+          <div>
+            <p id="active-chapter-jp" class="chapter-heading-bar__jp">ヒノカミ神楽 · TOÀN CẢNH BIÊN HÒA – ĐỒNG NAI</p>
+            <h2 id="active-chapter-title" class="chapter-heading-bar__title">Tất cả sự kiện</h2>
+          </div>
+          <p id="active-chapter-count" class="chapter-heading-bar__count">Hiển thị 16 / 16 ảnh phóng sự</p>
+        </div>
+
+        <div id="gallery-grid" class="gallery-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PRESS SUBMISSION DOSSIER BANNER (GVCN & CLASS 12A5 READY)
+         ==================================================================== -->
+    <section class="dossier-section" aria-label="Tiện ích nộp bài lớp 12A5">
+      <div class="container">
+        <div class="dossier-card">
+          <div class="dossier-copy">
+            <h2>Sẵn Sàng Trình Chiếu &amp; Nộp Bài Cho GVCN Lớp 12A5</h2>
+            <p>
+              Toàn bộ 16 ảnh gốc độ phân giải cao cùng file danh mục chú thích báo chí (ghi rõ địa điểm, sự kiện và nguồn Báo Đồng Nai / VietNamNet) đã được đồng bộ trong thư mục Google Drive <strong>“sưu tầm 12a5”</strong>.
+            </p>
+          </div>
+          <div class="dossier-actions">
+            <button id="dossier-slideshow-btn" class="btn btn--fire" type="button">
+              <span aria-hidden="true">▶</span>
+              <span>Mở Trình Chiếu Lớp</span>
+            </button>
+            <button id="copy-all-btn" class="btn btn--ghost" type="button">
+              <span aria-hidden="true">📋</span>
+              <span>Chép Danh Mục 16 Ảnh</span>
+            </button>
+            <a
+              data-drive-link
+              href="https://drive.google.com/drive/folders/12qSktJoh7C98tcV35akaA8jKcBC9LEd7"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--jade"
+            >
+              <span aria-hidden="true">↗</span>
+              <span>Mở Thư Mục Drive</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       NATIVE HTML <dialog> FULL-SCREEN LIGHTBOX + SLIDESHOW MODE
+       ====================================================================== -->
+  <dialog id="photo-lightbox" class="lightbox-dialog" closedby="any" aria-labelledby="lb-title">
+    <div class="lightbox-layout">
+      <div class="lightbox-stage">
+        <span id="lb-stage-badge" class="lightbox-stage-badge">ẢNH PHÓNG SỰ 12A5</span>
+        <img id="lb-img" src="" alt="" />
+
+        <button
+          id="lb-prev-btn"
+          class="lightbox-nav-btn lightbox-nav-btn--prev"
+          type="button"
+          aria-label="Ảnh trước"
+        >
+          ‹
+        </button>
+        <button
+          id="lb-next-btn"
+          class="lightbox-nav-btn lightbox-nav-btn--next"
+          type="button"
+          aria-label="Ảnh tiếp theo"
+        >
+          ›
+        </button>
+
+        <div class="lightbox-slideshow-bar" aria-hidden="true">
+          <div id="lb-slideshow-fill" class="lightbox-slideshow-fill"></div>
+        </div>
+      </div>
+
+      <aside class="lightbox-info">
+        <div class="lightbox-info__top">
+          <span id="lb-counter" class="card-badge">Ảnh 1 / 16</span>
+          <button id="lb-close-btn" class="lightbox-close-btn" type="button" aria-label="Đóng hộp ảnh">
+            ✕
+          </button>
+        </div>
+
+        <p id="lb-jp" class="lightbox-event-jp">壹 · NGHINH THẦN XUẤT DU</p>
+        <h3 id="lb-title" class="lightbox-title">Tiêu đề ảnh</h3>
+        <p id="lb-caption" class="lightbox-caption">Chú thích phóng sự</p>
+
+        <dl class="lightbox-details">
+          <div>
+            <dt>Chủ đề sự kiện</dt>
+            <dd id="lb-event">—</dd>
+          </div>
+          <div>
+            <dt>Địa điểm</dt>
+            <dd id="lb-location">—</dd>
+          </div>
+          <div>
+            <dt>Dịp diễn ra</dt>
+            <dd id="lb-occasion">—</dd>
+          </div>
+          <div>
+            <dt>Nguồn báo chí</dt>
+            <dd id="lb-source">—</dd>
+          </div>
+        </dl>
+
+        <div class="lightbox-shortcuts" aria-hidden="true">
+          <span><kbd>←</kbd> <kbd>→</kbd> Chuyển ảnh</span>
+          <span><kbd>Space</kbd> Tự động phát</span>
+          <span><kbd>Esc</kbd> Đóng</span>
+        </div>
+
+        <div class="lightbox-actions">
+          <button id="lb-play-btn" class="btn btn--fire btn--sm" type="button" aria-pressed="false">
+            ▶ Tự động trình chiếu
+          </button>
+          <button id="lb-copy-btn" class="btn btn--ghost btn--sm" type="button">
+            📋 Chép chú thích
+          </button>
+          <a
+            id="lb-source-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--jade btn--sm"
+          >
+            Xem bài báo gốc ↗
+          </a>
+        </div>
+      </aside>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+
+  <!-- ======================================================================
+       SITE FOOTER
+       ====================================================================== -->
+  <footer class="site-footer">
+    <div class="ichimatsu-strip" aria-hidden="true" style="margin-bottom: 2rem;"></div>
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-title">CLB Truyền Thông Báo Chí Đa Phương Tiện · Lớp 12A5</p>
+        <p class="footer-meta">
+          Sản phẩm số hóa bộ sưu tập 16 ảnh sự kiện nổi bật TP. Biên Hòa – tỉnh Đồng Nai.
+          Nguồn tư liệu báo chí chính thống từ Báo Đồng Nai &amp; VietNamNet. Giao diện lấy cảm hứng từ Kimetsu no Yaiba – Hinokami Kagura.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a
+          data-drive-link
+          href="https://drive.google.com/drive/folders/12qSktJoh7C98tcV35akaA8jKcBC9LEd7"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--jade btn--sm"
+        >
+          Thư mục Google Drive “sưu tầm 12a5” ↗
+        </a>
+        <a href="#top" class="btn btn--ghost btn--sm">Lên đầu trang ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

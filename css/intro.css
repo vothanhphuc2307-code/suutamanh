@@ -1,0 +1,313 @@
+/* ==========================================================================
+   Opening Cinematic Intro — Tanjiro Hinokami Kagura (Sun Breathing) Slash
+   ========================================================================== */
+
+.hinokami-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+  background: transparent;
+}
+
+.hinokami-intro.is-done {
+  display: none;
+  pointer-events: none;
+}
+
+/* Two diagonal curtain halves that literally CLEAVE apart along the blade slash */
+.intro-half {
+  position: absolute;
+  inset: -4%;
+  background: radial-gradient(circle at 50% 48%, #1d090d 0%, #090508 55%, #020103 100%);
+  transition: transform 0.95s var(--ease-slash), opacity 0.85s ease;
+  will-change: transform, opacity;
+}
+
+.intro-half--top {
+  clip-path: polygon(0 0, 100% 0, 100% 24.4%, 0 76.4%);
+}
+
+.intro-half--bottom {
+  clip-path: polygon(0 75.8%, 100% 23.8%, 100% 100%, 0 100%);
+}
+
+/* Vertical Japanese Breathing Seal on Right Side of Intro */
+.intro-vertical-seal {
+  position: absolute;
+  right: clamp(1.25rem, 4.5vw, 3.5rem);
+  top: 50%;
+  transform: translateY(-50%) translateX(18px);
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  z-index: 4;
+  font-family: var(--font-jp);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: rgba(255, 246, 214, 0.88);
+  text-shadow:
+    0 0 14px rgba(255, 183, 3, 0.85),
+    0 0 30px rgba(230, 43, 43, 0.75);
+  padding: 0.9rem 0.55rem;
+  border-right: 2px solid rgba(255, 183, 3, 0.65);
+  border-left: 1px solid rgba(230, 43, 43, 0.45);
+  background: linear-gradient(180deg, transparent, rgba(16, 6, 12, 0.65) 20%, rgba(16, 6, 12, 0.65) 80%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s ease 0.12s, transform 0.75s var(--ease-katana) 0.12s;
+  pointer-events: none;
+}
+
+.hinokami-intro.stage-focus .intro-vertical-seal,
+.hinokami-intro.stage-slash .intro-vertical-seal {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (max-width: 640px) {
+  .intro-vertical-seal {
+    display: none;
+  }
+}
+
+/* Molten glowing edge along the cleave line when splitting */
+.hinokami-intro.is-cleaving .intro-half--top {
+  transform: translate3d(-11%, -28%, 0) rotate(-1.8deg);
+  opacity: 0;
+}
+
+.hinokami-intro.is-cleaving .intro-half--bottom {
+  transform: translate3d(11%, 28%, 0) rotate(1.8deg);
+  opacity: 0;
+}
+
+/* Tanjiro Hinokami Kagura Artwork Stage */
+.intro-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.55s ease, transform 0.7s var(--ease-katana);
+}
+
+.hinokami-intro.is-cleaving .intro-stage {
+  opacity: 0;
+  transform: scale(1.16);
+}
+
+.intro-artwork-wrap {
+  position: relative;
+  width: min(1080px, 94vw);
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  transform: scale(0.86) translate3d(40px, 20px, 0);
+  opacity: 0;
+  filter: brightness(0.6) contrast(1.15);
+  transition:
+    transform 0.95s var(--ease-katana),
+    opacity 0.55s ease,
+    filter 0.7s ease;
+}
+
+.hinokami-intro.stage-focus .intro-artwork-wrap {
+  transform: scale(1.02) translate3d(0, 0, 0);
+  opacity: 1;
+  filter: brightness(1.08) contrast(1.12) drop-shadow(0 0 42px rgba(255, 115, 0, 0.5));
+}
+
+.hinokami-intro.stage-slash .intro-artwork-wrap {
+  transform: scale(1.14) translate3d(-24px, -12px, 0) rotate(-1.5deg);
+  filter: brightness(1.38) contrast(1.22) drop-shadow(0 0 70px rgba(255, 183, 3, 0.85));
+}
+
+.intro-tanjiro-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Radial molten aura behind Tanjiro */
+.intro-sun-aura {
+  position: absolute;
+  width: 68vmax;
+  height: 68vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 214, 102, 0.36) 0%,
+    rgba(255, 106, 0, 0.24) 28%,
+    rgba(214, 24, 34, 0.14) 54%,
+    transparent 72%
+  );
+  filter: blur(26px);
+  transform: scale(0.4);
+  opacity: 0;
+  transition: transform 0.9s var(--ease-katana), opacity 0.6s ease;
+  pointer-events: none;
+}
+
+.hinokami-intro.stage-focus .intro-sun-aura {
+  transform: scale(1);
+  opacity: 1;
+}
+
+.hinokami-intro.stage-slash .intro-sun-aura {
+  transform: scale(1.5);
+  opacity: 1;
+}
+
+/* Japanese Calligraphy Breathing Technique Title */
+.intro-calligraphy {
+  position: absolute;
+  top: clamp(1.5rem, 6vh, 3.5rem);
+  left: clamp(1.25rem, 5vw, 4rem);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  opacity: 0;
+  transform: translateY(-14px);
+  transition: opacity 0.55s ease, transform 0.65s var(--ease-katana);
+  pointer-events: none;
+}
+
+.hinokami-intro.stage-focus .intro-calligraphy,
+.hinokami-intro.stage-slash .intro-calligraphy {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.intro-jp-tag {
+  font-family: var(--font-jp);
+  font-size: clamp(1.1rem, 2.5vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--fire-core);
+  text-shadow:
+    0 0 12px rgba(255, 183, 3, 0.9),
+    0 0 28px rgba(230, 43, 43, 0.85);
+}
+
+.intro-vi-sub {
+  font-size: clamp(0.75rem, 1.3vw, 0.98rem);
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--fire-gold);
+  border-left: 3px solid var(--fire-crimson);
+  padding-left: 0.75rem;
+}
+
+/* Bottom Event Title Teaser inside Intro */
+.intro-club-banner {
+  position: absolute;
+  bottom: clamp(4.5rem, 10vh, 6rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(14px);
+  z-index: 4;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.5s ease 0.15s, transform 0.65s var(--ease-katana) 0.15s;
+  pointer-events: none;
+  width: min(90vw, 720px);
+}
+
+.hinokami-intro.stage-focus .intro-club-banner,
+.hinokami-intro.stage-slash .intro-club-banner {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.intro-club-banner span {
+  display: inline-block;
+  padding: 0.35rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 3, 0.45);
+  background: rgba(12, 6, 10, 0.78);
+  color: var(--washi-ivory);
+  font-size: clamp(0.72rem, 1.2vw, 0.9rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 0 20px rgba(255, 123, 0, 0.25);
+}
+
+/* Live Canvas for Explosive Nichirin Fire Slash & Embers */
+#intro-slash-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* White-gold impact flash frame */
+.intro-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: radial-gradient(circle at 50% 50%, #fffdf2 0%, #ffd166 40%, rgba(230, 43, 43, 0.4) 85%, transparent 100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hinokami-intro.flash-bang .intro-flash {
+  animation: hinokamiFlash 0.52s ease-out forwards;
+}
+
+@keyframes hinokamiFlash {
+  0% { opacity: 0; }
+  18% { opacity: 0.92; }
+  100% { opacity: 0; }
+}
+
+/* Impact camera shake */
+.hinokami-intro.shake-impact {
+  animation: katanaShake 0.42s linear;
+}
+
+@keyframes katanaShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  15% { transform: translate3d(-10px, 7px, 0); }
+  30% { transform: translate3d(11px, -8px, 0); }
+  45% { transform: translate3d(-8px, -5px, 0); }
+  65% { transform: translate3d(7px, 5px, 0); }
+  85% { transform: translate3d(-3px, 2px, 0); }
+}
+
+/* Skip button */
+.intro-skip-btn {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(1rem, 3vh, 2rem);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 183, 3, 0.4);
+  background: rgba(13, 10, 15, 0.8);
+  backdrop-filter: blur(8px);
+  color: var(--washi-ivory);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.intro-skip-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--fire-gold);
+  background: rgba(230, 43, 43, 0.28);
+}
