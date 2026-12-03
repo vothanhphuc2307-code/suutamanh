@@ -80,6 +80,53 @@
   opacity: 0;
 }
 
+/* Primary GPU WebGL 4K 30 FPS 3D Live Wallpaper Canvas */
+#intro-webgl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  display: block;
+}
+
+/* When WebGL 4K 3D shader is active, hide redundant CSS curtain/img fallback layers */
+.hinokami-intro.is-webgl-active .intro-half,
+.hinokami-intro.is-webgl-active .intro-sun-aura,
+.hinokami-intro.is-webgl-active .intro-sakuga-stage {
+  display: none;
+}
+
+.hinokami-intro.is-webgl-active .intro-stage {
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hinokami-intro.is-webgl-active.is-cleaving .intro-stage {
+  opacity: 0;
+  transform: perspective(1400px) translate3d(0, 0, 140px) scale(1.08);
+}
+
+/* Subtle Cinema 4K 30 FPS Telemetry Badge inside Bottom-Left Letterbox */
+.intro-cinema-tag {
+  position: absolute;
+  left: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(0.85rem, 2.2vh, 1.45rem);
+  z-index: 12;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: rgba(255, 214, 130, 0.78);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hinokami-intro.is-cleaving .intro-cinema-tag {
+  opacity: 0;
+}
+
 /* Main 3D Camera Intro Stage */
 .intro-stage {
   position: relative;
@@ -514,6 +561,12 @@
 
 @media (max-width: 720px) {
   .intro-vertical-seal {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .intro-cinema-tag {
     display: none;
   }
 }

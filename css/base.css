@@ -61,6 +61,17 @@ a {
   border: 2px solid var(--bg-void);
 }
 
+/* Ambient Canvas for Floating Hinokami Embers */
+#ember-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.9;
+}
+
 /* Subtle Tanjiro Ichimatsu (Green-Black Checkered) Accent Strip */
 .ichimatsu-strip {
   height: 6px;
