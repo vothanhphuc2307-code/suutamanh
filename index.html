@@ -21,8 +21,11 @@
 
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
 
-  <!-- Preload Opening Tanjiro Hinokami Artwork for instant zero-lag slash intro -->
+  <!-- Preload all 4 Tanjiro Sakuga Keyframes for zero-lag anime motion intro -->
+  <link rel="preload" as="image" href="./assets/tanjiro-pose1-unsheathe.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/tanjiro-pose2-lunge.jpg" fetchpriority="high" />
   <link rel="preload" as="image" href="./assets/tanjiro-hinokami.jpg" fetchpriority="high" />
+  <link rel="preload" as="image" href="./assets/tanjiro-pose4-aftermath.jpg" fetchpriority="high" />
 
   <!-- Google Fonts with full Vietnamese diacritics & Japanese Kanji calligraphy -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,15 +81,47 @@
 
       <div class="intro-vertical-seal" aria-hidden="true">日の呼吸 · 拾弐A伍</div>
 
-      <div class="intro-artwork-wrap">
-        <img
-          class="intro-tanjiro-img"
-          src="./assets/tanjiro-hinokami.jpg"
-          alt="Tanjiro Kamado rút kiếm Nhật Luân tung chiêu Hơi Thở Mặt Trời"
-          width="1408"
-          height="768"
-          fetchpriority="high"
-        />
+      <div class="intro-sakuga-stage">
+        <div class="sakuga-pose sakuga-pose--1">
+          <img
+            class="intro-tanjiro-img"
+            src="./assets/tanjiro-pose1-unsheathe.jpg"
+            alt="Tanjiro hạ trọng tâm tụ hơi thở rút kiếm Nhật Luân"
+            width="1408"
+            height="768"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="sakuga-pose sakuga-pose--2">
+          <img
+            class="intro-tanjiro-img"
+            src="./assets/tanjiro-pose2-lunge.jpg"
+            alt="Tanjiro bật nhảy lao tới vung kiếm rực lửa"
+            width="1408"
+            height="768"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="sakuga-pose sakuga-pose--3">
+          <img
+            class="intro-tanjiro-img"
+            src="./assets/tanjiro-hinokami.jpg"
+            alt="Tanjiro tung chiêu Hơi Thở Mặt Trời rồng lửa xé màn hình"
+            width="1408"
+            height="768"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="sakuga-pose sakuga-pose--4">
+          <img
+            class="intro-tanjiro-img"
+            src="./assets/tanjiro-pose4-aftermath.jpg"
+            alt="Tanjiro hạ cánh dứt điểm với thanh kiếm Nhật Luân rực hồng"
+            width="1408"
+            height="768"
+            fetchpriority="high"
+          />
+        </div>
       </div>
 
       <div class="intro-club-banner">
@@ -372,8 +407,11 @@
         <canvas id="lb-fx-canvas" aria-hidden="true"></canvas>
         <div class="lb-impact-flash" aria-hidden="true"></div>
         <div id="lb-form-cutin" class="lb-form-cutin" aria-hidden="true">
-          <span id="lb-cutin-jp" class="lb-form-cutin__jp">ヒノカミ神楽 · 円舞</span>
-          <span id="lb-cutin-vi" class="lb-form-cutin__vi">Nhất Thức · Viên Vũ</span>
+          <img id="lb-cutin-char" class="lb-form-cutin__char" src="./assets/tanjiro-pose2-lunge.jpg" alt="" />
+          <div class="lb-form-cutin__text">
+            <span id="lb-cutin-jp" class="lb-form-cutin__jp">ヒノカミ神楽 · 円舞</span>
+            <span id="lb-cutin-vi" class="lb-form-cutin__vi">Nhất Thức · Viên Vũ</span>
+          </div>
         </div>
 
         <button

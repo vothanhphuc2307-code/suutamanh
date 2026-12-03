@@ -13,6 +13,7 @@
       jp: 'ヒノカミ神楽 · 円舞',
       vi: 'Nhất Thức · Viên Vũ',
       animClass: 'anim-waltz',
+      charSrc: './assets/tanjiro-hinokami.jpg',
       hueShift: 0,
     },
     {
@@ -20,6 +21,7 @@
       jp: 'ヒノカミ神楽 · 碧羅の天',
       vi: 'Nhị Thức · Bích La Chi Thiên',
       animClass: 'anim-blue-sky',
+      charSrc: './assets/tanjiro-pose2-lunge.jpg',
       hueShift: 6,
     },
     {
@@ -27,6 +29,7 @@
       jp: 'ヒノカミ神楽 · 烈日紅鏡',
       vi: 'Tam Thức · Liệt Nhật Hồng Kính',
       animClass: 'anim-raging-sun',
+      charSrc: './assets/tanjiro-pose1-unsheathe.jpg',
       hueShift: -6,
     },
     {
@@ -34,6 +37,7 @@
       jp: 'ヒノカミ神楽 · 幻日虹',
       vi: 'Tứ Thức · Ảo Nhật Hồng',
       animClass: 'anim-rainbow',
+      charSrc: './assets/tanjiro-pose4-aftermath.jpg',
       hueShift: 14,
     },
     {
@@ -41,6 +45,7 @@
       jp: 'ヒノカミ神楽 · 火車',
       vi: 'Ngũ Thức · Hỏa Xa',
       animClass: 'anim-fire-wheel',
+      charSrc: './assets/tanjiro-pose2-lunge.jpg',
       hueShift: -2,
     },
     {
@@ -48,6 +53,7 @@
       jp: '日暈の龍 · 頭舞い',
       vi: 'Thập Thức · Nhật Vựng Chi Long',
       animClass: 'anim-dragon',
+      charSrc: './assets/tanjiro-hinokami.jpg',
       hueShift: 4,
     },
   ];
@@ -60,6 +66,7 @@
     const canvas = document.getElementById('lb-fx-canvas');
     const lbImg = document.getElementById('lb-img');
     const cutin = document.getElementById('lb-form-cutin');
+    const cutinChar = document.getElementById('lb-cutin-char');
     const cutinJp = document.getElementById('lb-cutin-jp');
     const cutinVi = document.getElementById('lb-cutin-vi');
 
@@ -295,15 +302,16 @@
       resize();
       if (sfx) sfx.playHinokamiSlash(0.68);
 
-      // Flash the anime cut-in technique callout
+      // Flash the anime cut-in technique callout WITH animated Tanjiro sakuga dash!
       if (cutin) {
+        if (cutinChar && form.charSrc) cutinChar.src = form.charSrc;
         if (cutinJp) cutinJp.textContent = form.jp;
         if (cutinVi) cutinVi.textContent = form.vi;
         cutin.classList.remove('is-active');
         void cutin.offsetWidth;
         cutin.classList.add('is-active');
         clearTimeout(cutinTimer);
-        cutinTimer = setTimeout(() => cutin.classList.remove('is-active'), 640);
+        cutinTimer = setTimeout(() => cutin.classList.remove('is-active'), 680);
       }
 
       // Brief impact white-gold pulse
