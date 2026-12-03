@@ -571,6 +571,7 @@
     let cw = 1;
     let ch = 1;
     let currentDpr = 1;
+    let contextLost = false;
 
     function resize() {
       const w = Math.max(1, window.innerWidth);
@@ -594,7 +595,6 @@
       H.clock.onQualityChange(resize);
     }
 
-    let contextLost = false;
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       contextLost = true;
